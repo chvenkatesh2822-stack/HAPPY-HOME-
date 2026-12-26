@@ -1,0 +1,424 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Technician Profile",
+      "description": "Technician and business identity profile",
+      "type": "object",
+      "properties": {
+        "technicianName": { "type": "string" },
+        "businessName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "village": { "type": "string" },
+        "mandal": { "type": "string" },
+        "district": { "type": "string" },
+        "specializations": { "type": "array" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["technicianName", "businessName", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "App Settings",
+      "description": "Theme, language, wallpaper, and seed status",
+      "type": "object",
+      "properties": {
+        "darkMode": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["en", "te"] },
+        "wallpaperPath": { "type": "string" },
+        "overlayAlpha": { "type": "number" },
+        "blurRadius": { "type": "number" },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["darkMode", "language", "seeded", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile and GPS address details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "normalizedPhone": { "type": "string" },
+        "alternatePhone": { "type": "string" },
+        "normalizedAltPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "village": { "type": "string" },
+        "mandal": { "type": "string" },
+        "district": { "type": "string" },
+        "notes": { "type": "string" },
+        "gpsLat": { "type": "number" },
+        "gpsLng": { "type": "number" },
+        "gpsMapsUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "phone", "createdAt", "updatedAt"]
+    },
+    "ServiceJob": {
+      "title": "Service Job",
+      "description": "Appliance repair job card with invoice and warranty",
+      "type": "object",
+      "properties": {
+        "jobCode": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "normalizedPhone": { "type": "string" },
+        "alternatePhone": { "type": "string" },
+        "address": { "type": "string" },
+        "village": { "type": "string" },
+        "mandal": { "type": "string" },
+        "district": { "type": "string" },
+        "applianceType": { "type": "string", "enum": ["AC", "REFRIGERATOR", "WASHING_MACHINE", "PCB"] },
+        "brand": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "normalizedModel": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "errorCode": { "type": "string" },
+        "problemDescription": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "repairNotes": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED", "WARRANTY"] },
+        "spareParts": { "type": "array" },
+        "sparePartsTotal": { "type": "number" },
+        "serviceAmount": { "type": "number" },
+        "discount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "pendingAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PARTIAL", "PAID"] },
+        "warrantyDays": { "type": "integer" },
+        "warrantyExpiryMillis": { "type": "integer" },
+        "warrantyDetails": { "type": "string" },
+        "photoPaths": { "type": "array" },
+        "gpsLat": { "type": "number" },
+        "gpsLng": { "type": "number" },
+        "gpsMapsUrl": { "type": "string" },
+        "jobDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["jobCode", "customerName", "customerPhone", "applianceType", "status", "grandTotal", "paidAmount", "pendingAmount", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "SparePart": {
+      "title": "Spare Part",
+      "description": "Inventory spare part with protected MRP",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "normalizedModel": { "type": "string" },
+        "partCode": { "type": "string" },
+        "applianceType": { "type": "string", "enum": ["AC", "REFRIGERATOR", "WASHING_MACHINE", "PCB"] },
+        "mrp": { "type": "number" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "quantity": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "specifications": { "type": "string" },
+        "photoPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "applianceType", "mrp", "purchasePrice", "sellingPrice", "quantity", "createdAt", "updatedAt"]
+    },
+    "MrpAuditEntry": {
+      "title": "MRP Audit Entry",
+      "description": "Immutable audit entry for 4-second hidden MRP edits",
+      "type": "object",
+      "properties": {
+        "partId": { "type": "string" },
+        "partName": { "type": "string" },
+        "oldMrp": { "type": "number" },
+        "newMrp": { "type": "number" },
+        "changedByUid": { "type": "string" },
+        "changedByEmail": { "type": "string" },
+        "changedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["partId", "partName", "oldMrp", "newMrp", "changedByUid", "changedAt"]
+    },
+    "StockMovement": {
+      "title": "Stock Movement",
+      "description": "Audit log of spare part stock changes",
+      "type": "object",
+      "properties": {
+        "partId": { "type": "string" },
+        "partName": { "type": "string" },
+        "type": { "type": "string", "enum": ["IN", "OUT", "PURCHASE", "JOB_USAGE", "ADJUSTMENT"] },
+        "previousQty": { "type": "integer" },
+        "addedQty": { "type": "integer" },
+        "removedQty": { "type": "integer" },
+        "currentQty": { "type": "integer" },
+        "relatedJobId": { "type": "string" },
+        "reason": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["partId", "partName", "type", "previousQty", "currentQty", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Customer payment record linked to job/invoice",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["CASH", "UPI", "BANK"] },
+        "paymentDateMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["customerName", "amount", "method", "paymentDateMillis", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business operating expense",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["PETROL", "TRAVEL", "TOOLS", "PARTS_PURCHASE", "FOOD", "OTHER"] },
+        "amount": { "type": "number" },
+        "expenseDateMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "receiptPhotoPath": { "type": "string" },
+        "inventoryPurchase": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["category", "amount", "expenseDateMillis", "inventoryPurchase", "createdAt", "updatedAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Warranty, follow-up, pending service, or payment reminder",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "jobId": { "type": "string" },
+        "type": { "type": "string", "enum": ["WARRANTY", "FOLLOW_UP", "PENDING_SERVICE", "PAYMENT"] },
+        "title": { "type": "string" },
+        "notes": { "type": "string" },
+        "dueDateMillis": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "type", "dueDateMillis", "completed", "createdAt", "updatedAt"]
+    },
+    "RepairVideo": {
+      "title": "Repair Video",
+      "description": "Saved YouTube or Instagram repair tutorial link",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "platform": { "type": "string", "enum": ["YOUTUBE", "INSTAGRAM"] },
+        "originalUrl": { "type": "string" },
+        "externalVideoId": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "applianceType": { "type": "string", "enum": ["AC", "REFRIGERATOR", "WASHING_MACHINE", "PCB"] },
+        "brand": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "errorCode": { "type": "string" },
+        "sparePartName": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "platform", "originalUrl", "applianceType", "favorite", "createdAt", "updatedAt"]
+    },
+    "AiConversation": {
+      "title": "AI Conversation",
+      "description": "Technician AI troubleshooting chat thread",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "te"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "language", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AI Message",
+      "description": "Individual message inside an AI conversation",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "imageAttached": { "type": "boolean" },
+        "imagePath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["role", "text", "imageAttached", "createdAt"]
+    },
+    "BackupHistory": {
+      "title": "Backup History",
+      "description": "Log of exported or restored backups",
+      "type": "object",
+      "properties": {
+        "format": { "type": "string", "enum": ["CSV", "JSON", "RESTORE"] },
+        "summary": { "type": "string" },
+        "totalRecords": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["format", "summary", "totalRecords", "createdAt"]
+    },
+    "PublicSparePart": {
+      "title": "Public Spare Part Catalog Item",
+      "description": "Shared spare parts catalog visible to all signed-in technicians (MRP only, no wholesale cost)",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "normalizedModel": { "type": "string" },
+        "partCode": { "type": "string" },
+        "applianceType": { "type": "string", "enum": ["AC", "REFRIGERATOR", "WASHING_MACHINE", "PCB"] },
+        "mrp": { "type": "number" },
+        "quantity": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "specifications": { "type": "string" },
+        "photoPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "applianceType", "mrp", "quantity", "createdAt", "updatedAt"]
+    },
+    "VideoLike": {
+      "title": "Video Like",
+      "description": "Per-user like record for a shared repair video",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "VideoComment": {
+      "title": "Video Comment",
+      "description": "Community question or comment on a shared repair video",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["authorUid", "text", "createdAt"]
+    },
+    "VideoSuggestion": {
+      "title": "Video Suggestion",
+      "description": "Technician-submitted video link or topic awaiting Admin approval",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "platform": { "type": "string" },
+        "applianceType": { "type": "string" },
+        "brand": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "errorCode": { "type": "string" },
+        "noteToAdmin": { "type": "string" },
+        "submittedByUid": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "submittedByEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "submittedByUid", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "Profile" },
+      "description": "Technician profile document"
+    },
+    "/users/{userId}/settings/{docId}": {
+      "schema": { "$ref": "AppSettings" },
+      "description": "App appearance, language, and seed state"
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "Customer" },
+      "description": "Customer directory"
+    },
+    "/users/{userId}/service_jobs/{jobId}": {
+      "schema": { "$ref": "ServiceJob" },
+      "description": "Service job records"
+    },
+    "/users/{userId}/spare_parts/{partId}": {
+      "schema": { "$ref": "SparePart" },
+      "description": "Spare parts inventory"
+    },
+    "/users/{userId}/mrp_audit_history/{auditId}": {
+      "schema": { "$ref": "MrpAuditEntry" },
+      "description": "Append-only MRP audit history"
+    },
+    "/users/{userId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "StockMovement" },
+      "description": "Append-only stock movement audit trail"
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "Payment" },
+      "description": "Append-only payment ledger"
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "Expense" },
+      "description": "Business operating expenses"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "Reminder" },
+      "description": "Warranty and follow-up reminders"
+    },
+    "/users/{userId}/videos/{videoId}": {
+      "schema": { "$ref": "RepairVideo" },
+      "description": "Repair tutorial video links"
+    },
+    "/users/{userId}/ai_conversations/{convId}": {
+      "schema": { "$ref": "AiConversation" },
+      "description": "AI troubleshooting threads"
+    },
+    "/users/{userId}/ai_conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "AiMessage" },
+      "description": "Messages inside an AI thread"
+    },
+    "/users/{userId}/backup_history/{backupId}": {
+      "schema": { "$ref": "BackupHistory" },
+      "description": "Backup and restore audit log (Admin only)"
+    },
+    "/spareParts/{partId}": {
+      "schema": { "$ref": "PublicSparePart" },
+      "description": "Shared spare parts catalog (authenticated read, Admin write)"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "RepairVideo" },
+      "description": "Shared repair video library (authenticated read, Admin write)"
+    },
+    "/videos/{videoId}/likes/{userId}": {
+      "schema": { "$ref": "VideoLike" },
+      "description": "Per-user likes on a repair video"
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "VideoComment" },
+      "description": "Community comments on a repair video"
+    },
+    "/videoSuggestions/{suggestionId}": {
+      "schema": { "$ref": "VideoSuggestion" },
+      "description": "Technician video suggestions queue (authenticated create, Admin read/update/delete)"
+    }
+  }
+}

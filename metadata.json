@@ -1,0 +1,6 @@
+{
+  "name": "HAPPY HOME",
+  "description": "All-in-One Hub for AC, Fridge, Washing Machine & PCB Technicians. Learn, Share & Grow Together.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

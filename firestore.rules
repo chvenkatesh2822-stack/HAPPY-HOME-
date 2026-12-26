@@ -1,0 +1,744 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email is string &&
+             request.auth.token.email.lower() == 'chvenkatesh2822@gmail.com';
+    }
+
+    function isAdminOwner(userId) {
+      return isAdmin() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptNum(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidTs(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidAppliance(val) {
+      return val in ['AC', 'REFRIGERATOR', 'WASHING_MACHINE', 'PCB'];
+    }
+
+    function hasActivePro(userId) {
+      return exists(/databases/$(database)/documents/userEntitlements/$(userId)) &&
+             get(/databases/$(database)/documents/userEntitlements/$(userId)).data.proActive == true &&
+             get(/databases/$(database)/documents/userEntitlements/$(userId)).data.proExpiryMillis is number &&
+             get(/databases/$(database)/documents/userEntitlements/$(userId)).data.proExpiryMillis > request.time.toMillis();
+    }
+
+    function hasUnlockedContact(userId, listingId) {
+      return exists(/databases/$(database)/documents/userEntitlements/$(userId)/unlockedContacts/$(listingId));
+    }
+
+    function isValidProfile(data) {
+      return data.technicianName is string && data.technicianName.size() >= 1 && data.technicianName.size() <= 120 &&
+             data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120 &&
+             isValidOptStr(data, 'phone', 40) &&
+             isValidOptStr(data, 'email', 160) &&
+             isValidOptStr(data, 'address', 300) &&
+             isValidOptStr(data, 'village', 100) &&
+             isValidOptStr(data, 'mandal', 100) &&
+             isValidOptStr(data, 'district', 100) &&
+             isValidOptStr(data, 'photoUrl', 1000) &&
+             (!('specializations' in data) || (data.specializations is list && data.specializations.size() <= 10 &&
+               (data.specializations.size() == 0 || data.specializations[0] is string))) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidSettings(data) {
+      return data.darkMode is bool &&
+             data.language in ['en', 'te'] &&
+             data.seeded is bool &&
+             isValidOptStr(data, 'wallpaperPath', 1000) &&
+             isValidOptNum(data, 'overlayAlpha', 0, 1) &&
+             isValidOptNum(data, 'blurRadius', 0, 30) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidCustomer(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+             isValidOptStr(data, 'normalizedPhone', 40) &&
+             isValidOptStr(data, 'alternatePhone', 40) &&
+             isValidOptStr(data, 'normalizedAltPhone', 40) &&
+             isValidOptStr(data, 'address', 400) &&
+             isValidOptStr(data, 'village', 120) &&
+             isValidOptStr(data, 'mandal', 120) &&
+             isValidOptStr(data, 'district', 120) &&
+             isValidOptStr(data, 'notes', 1000) &&
+             isValidOptNum(data, 'gpsLat', -90, 90) &&
+             isValidOptNum(data, 'gpsLng', -180, 180) &&
+             isValidOptStr(data, 'gpsMapsUrl', 500) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidServiceJob(data) {
+      return data.jobCode is string && data.jobCode.size() >= 1 && data.jobCode.size() <= 60 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140 &&
+             data.customerPhone is string && data.customerPhone.size() >= 1 && data.customerPhone.size() <= 40 &&
+             isValidAppliance(data.applianceType) &&
+             data.status in ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'WARRANTY'] &&
+             data.paymentStatus in ['UNPAID', 'PARTIAL', 'PAID'] &&
+             data.grandTotal is number && data.grandTotal >= 0 && data.grandTotal <= 10000000 &&
+             data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= 10000000 &&
+             data.pendingAmount is number && data.pendingAmount >= -1000000 && data.pendingAmount <= 10000000 &&
+             data.get('invoiceNumber', '') is string &&
+             data.get('customerId', '') is string &&
+             data.get('normalizedPhone', '') is string &&
+             data.get('alternatePhone', '') is string &&
+             data.get('address', '') is string &&
+             data.get('village', '') is string &&
+             data.get('mandal', '') is string &&
+             data.get('district', '') is string &&
+             data.get('brand', '') is string &&
+             data.get('modelNumber', '') is string &&
+             data.get('normalizedModel', '') is string &&
+             data.get('serialNumber', '') is string &&
+             data.get('errorCode', '') is string &&
+             data.get('problemDescription', '') is string && data.get('problemDescription', '').size() <= 2000 &&
+             data.get('diagnosis', '') is string && data.get('diagnosis', '').size() <= 2000 &&
+             data.get('repairNotes', '') is string && data.get('repairNotes', '').size() <= 2000 &&
+             data.get('warrantyDetails', '') is string && data.get('warrantyDetails', '').size() <= 500 &&
+             data.get('gpsMapsUrl', '') is string &&
+             data.get('sparePartsTotal', 0) is number && data.get('sparePartsTotal', 0) >= 0 &&
+             data.get('serviceAmount', 0) is number && data.get('serviceAmount', 0) >= 0 &&
+             data.get('discount', 0) is number && data.get('discount', 0) >= 0 &&
+             data.get('warrantyDays', 0) is number && data.get('warrantyDays', 0) >= 0 && data.get('warrantyDays', 0) <= 3650 &&
+             data.get('warrantyExpiryMillis', 0) is number && data.get('warrantyExpiryMillis', 0) >= 0 &&
+             data.get('jobDateMillis', 0) is number && data.get('jobDateMillis', 0) >= 0 &&
+             data.get('gpsLat', 0) is number && data.get('gpsLat', 0) >= -90 && data.get('gpsLat', 0) <= 90 &&
+             data.get('gpsLng', 0) is number && data.get('gpsLng', 0) >= -180 && data.get('gpsLng', 0) <= 180 &&
+             data.get('spareParts', []) is list && data.get('spareParts', []).size() <= 50 &&
+             data.get('photoPaths', []) is list && data.get('photoPaths', []).size() <= 20 &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidSparePart(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             isValidAppliance(data.applianceType) &&
+             data.mrp is number && data.mrp >= 0 && data.mrp <= 10000000 &&
+             data.purchasePrice is number && data.purchasePrice >= 0 && data.purchasePrice <= 10000000 &&
+             data.sellingPrice is number && data.sellingPrice >= 0 && data.sellingPrice <= 10000000 &&
+             data.quantity is number && data.quantity >= 0 && data.quantity <= 1000000 &&
+             isValidOptNum(data, 'lowStockThreshold', 0, 100000) &&
+             isValidOptStr(data, 'brand', 100) &&
+             isValidOptStr(data, 'modelNumber', 120) &&
+             isValidOptStr(data, 'normalizedModel', 120) &&
+             isValidOptStr(data, 'partCode', 100) &&
+             isValidOptStr(data, 'specifications', 1000) &&
+             isValidOptStr(data, 'photoPath', 1000) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidMrpAudit(data, userId) {
+      return data.partId is string && data.partId.size() >= 1 && data.partId.size() <= 128 &&
+             data.partName is string && data.partName.size() >= 1 && data.partName.size() <= 160 &&
+             data.oldMrp is number && data.oldMrp >= 0 && data.oldMrp <= 10000000 &&
+             data.newMrp is number && data.newMrp >= 0 && data.newMrp <= 10000000 &&
+             data.changedByUid == userId &&
+             isValidOptStr(data, 'changedByEmail', 160) &&
+             isValidTs(data.changedAt);
+    }
+
+    function isValidStockMovement(data) {
+      return data.partId is string && data.partId.size() >= 1 && data.partId.size() <= 128 &&
+             data.partName is string && data.partName.size() >= 1 && data.partName.size() <= 160 &&
+             data.type in ['IN', 'OUT', 'PURCHASE', 'JOB_USAGE', 'ADJUSTMENT'] &&
+             data.previousQty is number && data.previousQty >= 0 &&
+             data.currentQty is number && data.currentQty >= 0 &&
+             isValidOptNum(data, 'addedQty', 0, 1000000) &&
+             isValidOptNum(data, 'removedQty', 0, 1000000) &&
+             isValidOptStr(data, 'relatedJobId', 128) &&
+             isValidOptStr(data, 'reason', 500) &&
+             isValidOptStr(data, 'idempotencyKey', 200) &&
+             isValidTs(data.createdAt);
+    }
+
+    function isValidPayment(data) {
+      return data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140 &&
+             data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+             data.method in ['CASH', 'UPI', 'BANK'] &&
+             data.paymentDateMillis is number && data.paymentDateMillis >= 0 && data.paymentDateMillis <= 4102444800000 &&
+             isValidOptStr(data, 'jobId', 128) &&
+             isValidOptStr(data, 'invoiceNumber', 60) &&
+             isValidOptStr(data, 'customerId', 128) &&
+             isValidOptStr(data, 'notes', 500) &&
+             isValidOptStr(data, 'idempotencyKey', 200) &&
+             isValidTs(data.createdAt);
+    }
+
+    function isValidExpense(data) {
+      return data.category in ['PETROL', 'TRAVEL', 'TOOLS', 'PARTS_PURCHASE', 'FOOD', 'OTHER'] &&
+             data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+             data.expenseDateMillis is number && data.expenseDateMillis >= 0 && data.expenseDateMillis <= 4102444800000 &&
+             data.inventoryPurchase is bool &&
+             isValidOptStr(data, 'notes', 1000) &&
+             isValidOptStr(data, 'receiptPhotoPath', 1000) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidReminder(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.type in ['WARRANTY', 'FOLLOW_UP', 'PENDING_SERVICE', 'PAYMENT'] &&
+             data.dueDateMillis is number && data.dueDateMillis >= 0 && data.dueDateMillis <= 4102444800000 &&
+             data.completed is bool &&
+             isValidOptStr(data, 'customerId', 128) &&
+             isValidOptStr(data, 'customerName', 140) &&
+             isValidOptStr(data, 'customerPhone', 40) &&
+             isValidOptStr(data, 'jobId', 128) &&
+             isValidOptStr(data, 'notes', 1000) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidVideo(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.platform in ['YOUTUBE', 'INSTAGRAM'] &&
+             data.originalUrl is string && data.originalUrl.size() >= 1 && data.originalUrl.size() <= 1000 &&
+             isValidAppliance(data.applianceType) &&
+             data.favorite is bool &&
+             isValidOptStr(data, 'externalVideoId', 100) &&
+             isValidOptStr(data, 'thumbnailUrl', 1000) &&
+             isValidOptStr(data, 'brand', 100) &&
+             isValidOptStr(data, 'modelNumber', 120) &&
+             isValidOptStr(data, 'errorCode', 80) &&
+             isValidOptStr(data, 'sparePartName', 160) &&
+             isValidOptStr(data, 'creatorName', 120) &&
+             isValidOptStr(data, 'creatorYoutube', 300) &&
+             isValidOptStr(data, 'creatorInstagram', 300) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidConversation(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.language in ['en', 'te'] &&
+             isValidOptStr(data, 'lastMessagePreview', 400) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidAiMessage(data) {
+      return data.role in ['user', 'model'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 20000 &&
+             data.imageAttached is bool &&
+             isValidOptStr(data, 'imagePath', 1000) &&
+             isValidTs(data.createdAt);
+    }
+
+    function isValidBackup(data) {
+      return data.format in ['CSV', 'JSON', 'RESTORE'] &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+             data.totalRecords is number && data.totalRecords >= 0 &&
+             isValidTs(data.createdAt);
+    }
+
+    function isValidPublicSparePart(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             isValidAppliance(data.applianceType) &&
+             data.mrp is number && data.mrp >= 0 && data.mrp <= 10000000 &&
+             data.quantity is number && data.quantity >= 0 && data.quantity <= 1000000 &&
+             isValidOptNum(data, 'lowStockThreshold', 0, 100000) &&
+             isValidOptStr(data, 'brand', 100) &&
+             isValidOptStr(data, 'modelNumber', 120) &&
+             isValidOptStr(data, 'normalizedModel', 120) &&
+             isValidOptStr(data, 'partCode', 100) &&
+             isValidOptStr(data, 'specifications', 1000) &&
+             isValidOptStr(data, 'photoPath', 1000) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidVideoLike(data, likeUserId) {
+      return data.userId == likeUserId &&
+             isValidOptStr(data, 'userName', 120) &&
+             isValidTs(data.createdAt);
+    }
+
+    function isValidVideoComment(data) {
+      return data.authorUid == request.auth.uid &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 1000 &&
+             isValidOptStr(data, 'authorName', 120) &&
+             isValidOptStr(data, 'authorEmail', 160) &&
+             isValidTs(data.createdAt);
+    }
+
+    function isValidVideoSuggestion(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.submittedByUid == request.auth.uid &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             isValidOptStr(data, 'url', 1000) &&
+             isValidOptStr(data, 'platform', 20) &&
+             isValidOptStr(data, 'applianceType', 40) &&
+             isValidOptStr(data, 'brand', 100) &&
+             isValidOptStr(data, 'modelNumber', 120) &&
+             isValidOptStr(data, 'errorCode', 80) &&
+             isValidOptStr(data, 'noteToAdmin', 1000) &&
+             isValidOptStr(data, 'creatorName', 120) &&
+             isValidOptStr(data, 'creatorYoutube', 300) &&
+             isValidOptStr(data, 'creatorInstagram', 300) &&
+             isValidOptStr(data, 'submittedByName', 120) &&
+             isValidOptStr(data, 'submittedByEmail', 160) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidPartSuggestion(data) {
+      return data.partName is string && data.partName.size() >= 1 && data.partName.size() <= 160 &&
+             isValidAppliance(data.applianceType) &&
+             data.mrp is number && data.mrp >= 0 && data.mrp <= 10000000 &&
+             data.submittedByUid is string && data.submittedByUid.size() >= 1 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             isValidOptStr(data, 'brand', 100) &&
+             isValidOptStr(data, 'modelNumber', 120) &&
+             isValidOptStr(data, 'problemNotes', 2000) &&
+             isValidOptStr(data, 'photoBase64', 200000) &&
+             isValidOptStr(data, 'submittedByName', 120) &&
+             isValidOptStr(data, 'submittedByEmail', 160) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidMarketplaceListing(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.listingType in ['SELL', 'BUY'] &&
+             isValidAppliance(data.applianceType) &&
+             data.condition in ['NEW', 'USED'] &&
+             data.price is number && data.price >= 0 && data.price <= 10000000 &&
+             data.cityArea is string && data.cityArea.size() >= 1 && data.cityArea.size() <= 120 &&
+             data.sellerUid is string && data.sellerUid.size() >= 1 &&
+             data.status in ['pending', 'approved', 'sold', 'rejected'] &&
+             isValidOptStr(data, 'brand', 100) &&
+             isValidOptStr(data, 'modelNumber', 120) &&
+             isValidOptStr(data, 'description', 1500) &&
+             isValidOptStr(data, 'photoBase64', 200000) &&
+             isValidOptStr(data, 'sellerName', 120) &&
+             isValidOptStr(data, 'sellerEmail', 160) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidMarketplaceContact(data, listingId) {
+      return data.listingId == listingId &&
+             data.sellerUid is string && data.sellerUid.size() >= 1 &&
+             data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40 &&
+             isValidOptStr(data, 'whatsapp', 40) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidPaymentRequest(data) {
+      return data.userId == request.auth.uid &&
+             data.planType in ['SINGLE_CONTACT', 'MONTHLY_PRO'] &&
+             ((data.planType == 'SINGLE_CONTACT' && data.amount == 49 && data.listingId is string && data.listingId.size() >= 1) ||
+              (data.planType == 'MONTHLY_PRO' && data.amount == 299)) &&
+             isValidOptStr(data, 'utrNumber', 60) &&
+             isValidOptStr(data, 'screenshotBase64', 400000) &&
+             ((('utrNumber' in data) && data.utrNumber is string && data.utrNumber.size() >= 6) ||
+              (('screenshotBase64' in data) && data.screenshotBase64 is string && data.screenshotBase64.size() >= 20)) &&
+             data.status == 'pending' &&
+             isValidOptStr(data, 'userEmail', 160) &&
+             isValidOptStr(data, 'userName', 120) &&
+             isValidOptStr(data, 'listingId', 128) &&
+             isValidOptStr(data, 'listingTitle', 160) &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidPublicPaymentConfig(data) {
+      return data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 120 &&
+             data.payeeName is string && data.payeeName.size() >= 1 && data.payeeName.size() <= 120 &&
+             isValidOptStr(data, 'qrImageBase64', 400000) &&
+             isValidTs(data.updatedAt);
+    }
+
+    // ------------------------------------------------------------------
+    // SHARED COMMUNITY HUB COLLECTIONS (RBAC: Admin Write / Tech Read)
+    // ------------------------------------------------------------------
+
+    // Shared Spare Parts Catalog (public MRP only — NO wholesale buy/sell prices allowed here)
+    match /spareParts/{partId} {
+      allow get: if isSignedIn() && isValidId(partId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(partId) && isValidPublicSparePart(incoming()) &&
+        incoming().keys().hasAll(['name', 'applianceType', 'mrp', 'quantity', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'brand', 'modelNumber', 'normalizedModel', 'partCode', 'applianceType', 'mrp', 'quantity', 'lowStockThreshold', 'specifications', 'photoPath', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(partId) && isValidPublicSparePart(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'modelNumber', 'normalizedModel', 'partCode', 'applianceType', 'mrp', 'quantity', 'lowStockThreshold', 'specifications', 'photoPath', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(partId);
+    }
+
+    // Community Spare Parts & Problem Submissions (Pending Approval Queue)
+    match /partSuggestions/{suggestionId} {
+      allow get: if isSignedIn() && isValidId(suggestionId) &&
+        (isAdmin() || existing().status == 'approved' || existing().submittedByUid == request.auth.uid);
+      allow list: if isAdmin() ||
+        (isSignedIn() && (resource.data.status == 'approved' || resource.data.submittedByUid == request.auth.uid));
+      allow create: if isSignedIn() && isValidId(suggestionId) &&
+        isValidPartSuggestion(incoming()) &&
+        incoming().submittedByUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().keys().hasAll(['partName', 'applianceType', 'mrp', 'submittedByUid', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['partName', 'brand', 'modelNumber', 'applianceType', 'mrp', 'problemNotes', 'photoBase64', 'submittedByUid', 'submittedByName', 'submittedByEmail', 'status', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(suggestionId) &&
+        isValidPartSuggestion(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().submittedByUid == existing().submittedByUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['partName', 'brand', 'modelNumber', 'applianceType', 'mrp', 'problemNotes', 'status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(suggestionId);
+    }
+
+    // Technician Buy & Sell Marketplace (NO phone numbers stored here — protected in /marketplaceContacts)
+    match /marketplaceListings/{listingId} {
+      allow get: if isSignedIn() && isValidId(listingId) &&
+        (isAdmin() || existing().status == 'approved' || existing().sellerUid == request.auth.uid);
+      allow list: if isAdmin() ||
+        (isSignedIn() && (resource.data.status == 'approved' || resource.data.sellerUid == request.auth.uid));
+      allow create: if isSignedIn() && isValidId(listingId) &&
+        isValidMarketplaceListing(incoming()) &&
+        incoming().sellerUid == request.auth.uid &&
+        (incoming().status == 'pending' || (isAdmin() && incoming().status == 'approved')) &&
+        incoming().keys().hasAll(['title', 'listingType', 'applianceType', 'condition', 'price', 'cityArea', 'sellerUid', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'listingType', 'applianceType', 'brand', 'modelNumber', 'condition', 'price', 'cityArea', 'description', 'photoBase64', 'sellerUid', 'sellerName', 'sellerEmail', 'status', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(listingId) &&
+        isValidMarketplaceListing(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().sellerUid == existing().sellerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'listingType', 'applianceType', 'brand', 'modelNumber', 'condition', 'price', 'cityArea', 'description', 'status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(listingId);
+    }
+
+    // Monetized Contact Lock: ONLY Admin, listing owner, active Pro user, or single-contact unlocked user can read!
+    match /marketplaceContacts/{listingId} {
+      allow get: if isSignedIn() && isValidId(listingId) && (
+        isAdmin() ||
+        existing().sellerUid == request.auth.uid ||
+        hasActivePro(request.auth.uid) ||
+        hasUnlockedContact(request.auth.uid, listingId)
+      );
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(listingId) &&
+        isValidMarketplaceContact(incoming(), listingId) &&
+        (isAdmin() || incoming().sellerUid == request.auth.uid) &&
+        incoming().keys().hasAll(['listingId', 'sellerUid', 'phone', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['listingId', 'sellerUid', 'phone', 'whatsapp', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(listingId) &&
+        isValidMarketplaceContact(incoming(), listingId) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(listingId);
+    }
+
+    // Monetization: UPI Payment Verification Requests
+    match /paymentRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) &&
+        (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(requestId) &&
+        isValidPaymentRequest(incoming()) &&
+        incoming().keys().hasAll(['userId', 'planType', 'amount', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'userEmail', 'userName', 'planType', 'amount', 'listingId', 'listingTitle', 'utrNumber', 'screenshotBase64', 'status', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(requestId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().userId == existing().userId &&
+        incoming().planType == existing().planType &&
+        incoming().amount == existing().amount &&
+        incoming().status in ['pending', 'approved', 'rejected'] &&
+        isValidTs(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // User Pro Entitlements & Single-Contact Unlocks (Strictly Admin write ONLY!)
+    match /userEntitlements/{userId} {
+      allow get: if isSignedIn() && (isAdmin() || request.auth.uid == userId);
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+
+      match /unlockedContacts/{listingId} {
+        allow get: if isSignedIn() && isValidId(listingId) && (isAdmin() || request.auth.uid == userId);
+        allow list: if isSignedIn() && (isAdmin() || request.auth.uid == userId);
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    // Public Payment & UPI QR Code Configuration (ALL signed-in users can read; ONLY verified Admin can write)
+    match /publicConfig/payment {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidPublicPaymentConfig(incoming()) &&
+        incoming().keys().hasAll(['upiId', 'payeeName', 'updatedAt']) &&
+        incoming().keys().hasOnly(['upiId', 'payeeName', 'qrImageBase64', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Shared Repair Video Library + Likes & Comments
+    match /videos/{videoId} {
+      allow get: if isSignedIn() && isValidId(videoId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(videoId) && isValidVideo(incoming()) &&
+        incoming().keys().hasAll(['title', 'platform', 'originalUrl', 'applianceType', 'favorite', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'platform', 'originalUrl', 'externalVideoId', 'thumbnailUrl', 'applianceType', 'brand', 'modelNumber', 'errorCode', 'sparePartName', 'creatorName', 'creatorYoutube', 'creatorInstagram', 'favorite', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(videoId) && isValidVideo(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'platform', 'originalUrl', 'externalVideoId', 'thumbnailUrl', 'applianceType', 'brand', 'modelNumber', 'errorCode', 'sparePartName', 'creatorName', 'creatorYoutube', 'creatorInstagram', 'favorite', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(videoId);
+
+      match /likes/{likeUserId} {
+        allow get: if isSignedIn() && isValidId(videoId) && isValidId(likeUserId);
+        allow list: if isSignedIn() && isValidId(videoId);
+        allow create: if isSignedIn() && isValidId(videoId) && request.auth.uid == likeUserId &&
+          isValidVideoLike(incoming(), likeUserId) &&
+          incoming().keys().hasAll(['userId', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'userName', 'createdAt']);
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(videoId) && (request.auth.uid == likeUserId || isAdmin());
+      }
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(videoId) && isValidId(commentId);
+        allow list: if isSignedIn() && isValidId(videoId);
+        allow create: if isSignedIn() && isValidId(videoId) && isValidId(commentId) &&
+          isValidVideoComment(incoming()) &&
+          incoming().keys().hasAll(['authorUid', 'text', 'createdAt']) &&
+          incoming().keys().hasOnly(['authorUid', 'authorName', 'authorEmail', 'text', 'createdAt']);
+        allow update: if false;
+        allow delete: if isAdmin() || (isSignedIn() && isValidId(videoId) && existing().authorUid == request.auth.uid);
+      }
+    }
+
+    // Technician Video Suggestions / Shared Topics (Approval Queue)
+    match /videoSuggestions/{suggestionId} {
+      allow get: if isAdmin() && isValidId(suggestionId);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(suggestionId) &&
+        isValidVideoSuggestion(incoming()) &&
+        incoming().status == 'PENDING' &&
+        incoming().keys().hasAll(['title', 'submittedByUid', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'url', 'platform', 'applianceType', 'brand', 'modelNumber', 'errorCode', 'noteToAdmin', 'creatorName', 'creatorYoutube', 'creatorInstagram', 'submittedByUid', 'submittedByName', 'submittedByEmail', 'status', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(suggestionId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().submittedByUid == existing().submittedByUid &&
+        incoming().status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        isValidTs(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(suggestionId);
+    }
+
+    // Explicit Admin-only root guards for private business collection names
+    match /serviceLogs/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /customers/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /expenses/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /settings/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      // No direct reads/writes on root user doc; all data lives in strictly validated subcollections
+
+      match /profile/{docId} {
+        allow get: if isAdminOwner(userId) && isValidId(docId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(docId) && isValidProfile(incoming()) &&
+          incoming().keys().hasAll(['technicianName', 'businessName', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['technicianName', 'businessName', 'phone', 'email', 'address', 'village', 'mandal', 'district', 'specializations', 'photoUrl', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(docId) && isValidProfile(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['technicianName', 'businessName', 'phone', 'email', 'address', 'village', 'mandal', 'district', 'specializations', 'photoUrl', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(docId);
+      }
+
+      match /settings/{docId} {
+        allow get: if isAdminOwner(userId) && isValidId(docId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(docId) && isValidSettings(incoming()) &&
+          incoming().keys().hasAll(['darkMode', 'language', 'seeded', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['darkMode', 'language', 'wallpaperPath', 'overlayAlpha', 'blurRadius', 'seeded', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(docId) && isValidSettings(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['darkMode', 'language', 'wallpaperPath', 'overlayAlpha', 'blurRadius', 'seeded', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(docId);
+      }
+
+      match /customers/{customerId} {
+        allow get: if isAdminOwner(userId) && isValidId(customerId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(customerId) && isValidCustomer(incoming()) &&
+          incoming().keys().hasAll(['name', 'phone', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['name', 'phone', 'normalizedPhone', 'alternatePhone', 'normalizedAltPhone', 'address', 'village', 'mandal', 'district', 'notes', 'gpsLat', 'gpsLng', 'gpsMapsUrl', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(customerId) && isValidCustomer(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'normalizedPhone', 'alternatePhone', 'normalizedAltPhone', 'address', 'village', 'mandal', 'district', 'notes', 'gpsLat', 'gpsLng', 'gpsMapsUrl', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(customerId);
+      }
+
+      match /service_jobs/{jobId} {
+        allow get: if isAdminOwner(userId) && isValidId(jobId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(jobId) && isValidServiceJob(incoming()) &&
+          incoming().keys().hasAll(['jobCode', 'customerName', 'customerPhone', 'applianceType', 'status', 'grandTotal', 'paidAmount', 'pendingAmount', 'paymentStatus', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['jobCode', 'invoiceNumber', 'customerId', 'customerName', 'customerPhone', 'normalizedPhone', 'alternatePhone', 'address', 'village', 'mandal', 'district', 'applianceType', 'brand', 'modelNumber', 'normalizedModel', 'serialNumber', 'errorCode', 'problemDescription', 'diagnosis', 'repairNotes', 'status', 'spareParts', 'sparePartsTotal', 'serviceAmount', 'discount', 'grandTotal', 'paidAmount', 'pendingAmount', 'paymentStatus', 'warrantyDays', 'warrantyExpiryMillis', 'warrantyDetails', 'photoPaths', 'gpsLat', 'gpsLng', 'gpsMapsUrl', 'jobDateMillis', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(jobId) && isValidServiceJob(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['jobCode', 'invoiceNumber', 'customerId', 'customerName', 'customerPhone', 'normalizedPhone', 'alternatePhone', 'address', 'village', 'mandal', 'district', 'applianceType', 'brand', 'modelNumber', 'normalizedModel', 'serialNumber', 'errorCode', 'problemDescription', 'diagnosis', 'repairNotes', 'status', 'spareParts', 'sparePartsTotal', 'serviceAmount', 'discount', 'grandTotal', 'paidAmount', 'pendingAmount', 'paymentStatus', 'warrantyDays', 'warrantyExpiryMillis', 'warrantyDetails', 'photoPaths', 'gpsLat', 'gpsLng', 'gpsMapsUrl', 'jobDateMillis', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(jobId);
+      }
+
+      match /spare_parts/{partId} {
+        allow get: if isAdminOwner(userId) && isValidId(partId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(partId) && isValidSparePart(incoming()) &&
+          incoming().keys().hasAll(['name', 'applianceType', 'mrp', 'purchasePrice', 'sellingPrice', 'quantity', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['name', 'brand', 'modelNumber', 'normalizedModel', 'partCode', 'applianceType', 'mrp', 'purchasePrice', 'sellingPrice', 'quantity', 'lowStockThreshold', 'specifications', 'photoPath', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(partId) && isValidSparePart(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'modelNumber', 'normalizedModel', 'partCode', 'applianceType', 'mrp', 'purchasePrice', 'sellingPrice', 'quantity', 'lowStockThreshold', 'specifications', 'photoPath', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(partId);
+      }
+
+      match /mrp_audit_history/{auditId} {
+        allow get: if isAdminOwner(userId) && isValidId(auditId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(auditId) && isValidMrpAudit(incoming(), userId) &&
+          incoming().keys().hasAll(['partId', 'partName', 'oldMrp', 'newMrp', 'changedByUid', 'changedAt']) &&
+          incoming().keys().hasOnly(['partId', 'partName', 'oldMrp', 'newMrp', 'changedByUid', 'changedByEmail', 'changedAt']);
+        allow update: if false; // Append-only audit log
+        allow delete: if false; // Preserve MRP audit trail
+      }
+
+      match /stock_movements/{movementId} {
+        allow get: if isAdminOwner(userId) && isValidId(movementId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(movementId) && isValidStockMovement(incoming()) &&
+          incoming().keys().hasAll(['partId', 'partName', 'type', 'previousQty', 'currentQty', 'createdAt']) &&
+          incoming().keys().hasOnly(['partId', 'partName', 'type', 'previousQty', 'addedQty', 'removedQty', 'currentQty', 'relatedJobId', 'reason', 'idempotencyKey', 'createdAt']);
+        allow update: if false; // Append-only audit trail
+        allow delete: if isAdminOwner(userId) && isValidId(movementId);
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isAdminOwner(userId) && isValidId(paymentId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(paymentId) && isValidPayment(incoming()) &&
+          incoming().keys().hasAll(['customerName', 'amount', 'method', 'paymentDateMillis', 'createdAt']) &&
+          incoming().keys().hasOnly(['jobId', 'invoiceNumber', 'customerId', 'customerName', 'amount', 'method', 'paymentDateMillis', 'notes', 'idempotencyKey', 'createdAt']);
+        allow update: if false; // Immutable payment ledger
+        allow delete: if isAdminOwner(userId) && isValidId(paymentId);
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isAdminOwner(userId) && isValidId(expenseId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(expenseId) && isValidExpense(incoming()) &&
+          incoming().keys().hasAll(['category', 'amount', 'expenseDateMillis', 'inventoryPurchase', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['category', 'amount', 'expenseDateMillis', 'notes', 'receiptPhotoPath', 'inventoryPurchase', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(expenseId) && isValidExpense(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['category', 'amount', 'expenseDateMillis', 'notes', 'receiptPhotoPath', 'inventoryPurchase', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(expenseId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isAdminOwner(userId) && isValidId(reminderId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(reminderId) && isValidReminder(incoming()) &&
+          incoming().keys().hasAll(['title', 'type', 'dueDateMillis', 'completed', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['customerId', 'customerName', 'customerPhone', 'jobId', 'type', 'title', 'notes', 'dueDateMillis', 'completed', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(reminderId) && isValidReminder(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['customerId', 'customerName', 'customerPhone', 'jobId', 'type', 'title', 'notes', 'dueDateMillis', 'completed', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(reminderId);
+      }
+
+      match /videos/{videoId} {
+        allow get: if isAdminOwner(userId) && isValidId(videoId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(videoId) && isValidVideo(incoming()) &&
+          incoming().keys().hasAll(['title', 'platform', 'originalUrl', 'applianceType', 'favorite', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['title', 'platform', 'originalUrl', 'externalVideoId', 'thumbnailUrl', 'applianceType', 'brand', 'modelNumber', 'errorCode', 'sparePartName', 'creatorName', 'creatorYoutube', 'creatorInstagram', 'favorite', 'createdAt', 'updatedAt']);
+        allow update: if isAdminOwner(userId) && isValidId(videoId) && isValidVideo(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'platform', 'originalUrl', 'externalVideoId', 'thumbnailUrl', 'applianceType', 'brand', 'modelNumber', 'errorCode', 'sparePartName', 'creatorName', 'creatorYoutube', 'creatorInstagram', 'favorite', 'updatedAt']);
+        allow delete: if isAdminOwner(userId) && isValidId(videoId);
+      }
+
+      match /ai_conversations/{convId} {
+        allow get: if isOwner(userId) && isValidId(convId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(convId) && isValidConversation(incoming()) &&
+          incoming().keys().hasAll(['title', 'language', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['title', 'lastMessagePreview', 'language', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(convId) && isValidConversation(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMessagePreview', 'language', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(convId);
+
+        match /messages/{msgId} {
+          allow get: if isOwner(userId) && isValidId(convId) && isValidId(msgId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidId(convId) && isValidId(msgId) && isValidAiMessage(incoming()) &&
+            incoming().keys().hasAll(['role', 'text', 'imageAttached', 'createdAt']) &&
+            incoming().keys().hasOnly(['role', 'text', 'imageAttached', 'imagePath', 'createdAt']);
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(convId) && isValidId(msgId);
+        }
+      }
+
+      match /backup_history/{backupId} {
+        allow get: if isAdminOwner(userId) && isValidId(backupId);
+        allow list: if isAdminOwner(userId);
+        allow create: if isAdminOwner(userId) && isValidId(backupId) && isValidBackup(incoming()) &&
+          incoming().keys().hasAll(['format', 'summary', 'totalRecords', 'createdAt']) &&
+          incoming().keys().hasOnly(['format', 'summary', 'totalRecords', 'createdAt']);
+        allow update: if false;
+        allow delete: if isAdminOwner(userId) && isValidId(backupId);
+      }
+    }
+  }
+}

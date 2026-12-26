@@ -1,0 +1,10 @@
+{
+  "name": "HAPPY HOME",
+  "short_name": "HAPPY HOME",
+  "description": "All-in-One Hub for AC, Fridge, Washing Machine & PCB Technicians. Learn, Share & Grow Together.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07090F",
+  "theme_color": "#FF2D95",
+  "orientation": "portrait-primary"
+}

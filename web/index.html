@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050A18" />
+  <meta name="description" content="HAPPY HOME — All-in-One Hub for AC, Fridge, Washing Machine & PCB Technicians. Learn, Share & Grow Together." />
+  <title>HAPPY HOME — Technician Community &amp; Service Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #050a18;
+      --bg-surface: rgba(11, 22, 46, 0.78);
+      --bg-surface-strong: rgba(14, 28, 58, 0.94);
+      --bg-elevated: rgba(20, 38, 76, 0.85);
+      --bg-input: rgba(6, 14, 32, 0.86);
+      --border: rgba(56, 189, 248, 0.24);
+      --border-strong: rgba(56, 189, 248, 0.56);
+      --border-pink: rgba(255, 45, 149, 0.36);
+
+      --neon-blue: #38bdf8;
+      --neon-blue-bright: #7dd3fc;
+      --neon-blue-deep: #0284c7;
+      --neon-pink: #ff2d95;
+      --neon-pink-soft: rgba(255, 45, 149, 0.16);
+      --yellow: #facc15;
+      --yellow-soft: rgba(250, 204, 21, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fb923c;
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --purple: #c084fc;
+
+      --text-primary: #f8fafc;
+      --text-subtitle: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --shadow-neon: 0 0 28px rgba(56, 189, 248, 0.18);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --sidebar-w: 256px;
+      --font-sans: 'Inter', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(255, 45, 149, 0.14), transparent 34%),
+        radial-gradient(circle at 52% 88%, rgba(2, 132, 199, 0.16), transparent 42%),
+        linear-gradient(180deg, #040814 0%, #071229 52%, #050a18 100%);
+      background-attachment: fixed;
+    }
+
+    a { color: var(--neon-blue-bright); text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: var(--text-primary); }
+    button { cursor: pointer; }
+    img { max-width: 100%; display: block; }
+
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); border: 0;
+    }
+
+    /* Particle Dissolve Canvas */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(5, 10, 24, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.6); }
+
+    /* Loading Overlay */
+    #bootLoader {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      background: #050a18;
+    }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--neon-blue);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Welcome / Auth Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 36px 28px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-neon), var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink), var(--neon-blue));
+    }
+    .brand-logo {
+      width: 84px; height: 84px; margin: 0 auto 18px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(255, 45, 149, 0.22));
+      border: 1.5px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.34);
+    }
+    .brand-logo svg { width: 46px; height: 46px; }
+    .auth-title {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #ff79c6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .auth-subtitle {
+      margin: 12px auto 22px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text-subtitle);
+      max-width: 390px;
+    }
+    .badge-row {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 26px;
+    }
+    .feature-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem; font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--neon-blue-bright);
+    }
+    .feature-badge.pink {
+      background: var(--neon-pink-soft);
+      border-color: var(--border-pink);
+      color: #ff85c0;
+    }
+    .feature-badge.yellow {
+      background: var(--yellow-soft);
+      border-color: rgba(250, 204, 21, 0.36);
+      color: var(--yellow);
+    }
+    .google-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: 1px solid rgba(125, 211, 252, 0.7);
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .google-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(56, 189, 248, 0.48); }
+    .google-btn:active { transform: translateY(0); }
+    .google-icon-wrap {
+      width: 28px; height: 28px; border-radius: 50%; background: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .auth-note {
+      margin: 18px 0 8px;
+      font-size: 0.82rem;
+      color: var(--text-subtitle);
+    }
+    .auth-powered {
+      margin: 16px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.78rem;
+      color: var(--neon-blue-bright);
+      font-weight: 600;
+    }
+    .auth-error {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    /* App Shell */
+    #appShell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: rgba(6, 14, 34, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      padding: 18px 14px;
+    }
+    .side-brand {
+      display: flex; align-items: center; gap: 12px; padding: 6px 8px 18px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      margin-bottom: 14px;
+    }
+    .side-brand-mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(255, 45, 149, 0.25));
+      border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .side-brand-text h2 {
+      margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.03em; color: var(--text-primary);
+    }
+    .side-brand-text span {
+      display: block; font-size: 0.72rem; color: var(--neon-blue-bright); font-weight: 600;
+    }
+    .nav-list {
+      display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto;
+    }
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-subtitle);
+      display: flex; align-items: center; gap: 11px;
+      font-size: 0.9rem; font-weight: 600;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.1); color: var(--text-primary); }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(2, 132, 199, 0.14));
+      border-color: var(--border-strong);
+      color: var(--neon-blue-bright);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+    }
+    .nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--neon-pink);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .side-footer {
+      padding-top: 12px;
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 10px; padding: 8px;
+      border-radius: 12px; background: rgba(56, 189, 248, 0.08); border: 1px solid var(--border);
+    }
+    .user-avatar {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--border-strong); background: #0f172a; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem;
+    }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-meta .u-name { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta .u-role { font-size: 0.7rem; color: var(--emerald); font-weight: 700; }
+
+    /* Main Area */
+    .main-wrap {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px;
+      background: rgba(6, 14, 34, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title { margin: 0; font-size: 1.16rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sub { font-size: 0.76rem; color: var(--text-subtitle); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mobile-logo { display: none; }
+
+    .content {
+      flex: 1;
+      padding: 20px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 92px;
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 45;
+      background: rgba(6, 14, 34, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+      align-items: center;
+    }
+    .bnav-btn {
+      flex: 1;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 5px 4px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 0.66rem; font-weight: 700;
+      position: relative;
+    }
+    .bnav-btn svg { width: 20px; height: 20px; }
+    .bnav-btn.active { color: var(--neon-blue-bright); background: rgba(56, 189, 248, 0.14); }
+    .bnav-dot {
+      position: absolute; top: 4px; right: 16%;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--neon-pink);
+    }
+
+    /* Reusable Components */
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .glass-card.pink-border { border-color: var(--border-pink); }
+    .glass-card.blue-glow { border-color: var(--border-strong); box-shadow: var(--shadow-neon), var(--shadow-card); }
+
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .section-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); }
+    .section-sub { font-size: 0.84rem; color: var(--text-subtitle); margin-top: 2px; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-auto { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+
+    .kpi-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+      position: relative; overflow: hidden;
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--text-subtitle); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--text-primary); }
+    .kpi-value.emerald { color: var(--emerald); }
+    .kpi-value.yellow { color: var(--yellow); }
+    .kpi-value.pink { color: #ff79c6; }
+    .kpi-value.blue { color: var(--neon-blue-bright); }
+    .kpi-value.red { color: var(--red); }
+    .kpi-foot { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: rgba(56, 189, 248, 0.2); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: rgba(125, 211, 252, 0.65);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-pink {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      border-color: rgba(255, 133, 192, 0.6);
+      color: #fff;
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #fff;
+    }
+    .btn-warning {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: var(--yellow);
+    }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(148, 163, 184, 0.28);
+      color: var(--text-subtitle);
+    }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-icon {
+      min-width: 40px; min-height: 40px; padding: 0; border-radius: 11px;
+    }
+
+    /* Pills & Chips */
+    .chip-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(11, 22, 46, 0.72);
+      color: var(--text-subtitle);
+      font-size: 0.82rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--neon-blue);
+      color: var(--neon-blue-bright);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: var(--radius-pill);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.14); color: var(--neon-blue-bright);
+      white-space: nowrap;
+    }
+    .badge.pink { background: var(--neon-pink-soft); border-color: var(--border-pink); color: #ff85c0; }
+    .badge.yellow { background: var(--yellow-soft); border-color: rgba(250, 204, 21, 0.45); color: var(--yellow); }
+    .badge.emerald { background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.45); color: var(--emerald); }
+    .badge.red { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+    .badge.purple { background: rgba(192, 132, 252, 0.16); border-color: rgba(192, 132, 252, 0.4); color: #e9d5ff; }
+
+    /* Search & Forms */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .search-box {
+      flex: 1; min-width: 220px; position: relative;
+    }
+    .search-box input {
+      width: 100%; height: 46px; padding: 0 14px 0 42px;
+      border-radius: 13px; border: 1px solid var(--border);
+      background: var(--bg-input); font-size: 0.92rem; outline: none;
+    }
+    .search-box input:focus { border-color: var(--neon-blue); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+    .search-box svg {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; color: var(--text-muted); pointer-events: none;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--text-subtitle); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    /* Specific Card Styles */
+    .part-title { font-size: 1.05rem; font-weight: 800; color: var(--yellow); margin: 0; }
+    .pink-title { font-size: 1.05rem; font-weight: 800; color: #ff79c6; margin: 0; }
+    .price-emerald { font-size: 1.25rem; font-weight: 800; color: var(--emerald); }
+    .mrp-hold {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: default;
+    }
+    .thumb {
+      width: 100%; height: 168px; border-radius: 12px; object-fit: cover;
+      border: 1px solid var(--border); background: #071229; cursor: zoom-in;
+    }
+    .thumb-placeholder {
+      width: 100%; height: 124px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(255, 45, 149, 0.08));
+      border: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 0.82rem; font-weight: 600;
+    }
+
+    /* Banner */
+    .alert-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; border-radius: 16px; margin-bottom: 16px;
+      background: linear-gradient(90deg, rgba(255, 45, 149, 0.18), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--border-pink);
+    }
+
+    /* Video Card & Creator Credit */
+    .video-thumb-wrap {
+      position: relative; border-radius: 12px; overflow: hidden;
+      background: #040814; border: 1px solid var(--border); aspect-ratio: 16 / 9; cursor: pointer;
+    }
+    .video-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .play-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(5, 10, 24, 0.34);
+    }
+    .play-circle {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: rgba(255, 45, 149, 0.92); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 24px rgba(255, 45, 149, 0.55);
+    }
+    .credit-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.78rem;
+    }
+    .credit-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--neon-blue-bright);
+    }
+    .credit-pill.yt { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .credit-pill.ig { background: rgba(236, 72, 153, 0.18); border-color: rgba(244, 114, 182, 0.45); color: #fbcfe8; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid rgba(56, 189, 248, 0.12); font-size: 0.86rem; }
+    th { background: rgba(56, 189, 248, 0.1); color: var(--neon-blue-bright); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 38px 20px; border-radius: 18px;
+      border: 1px dashed var(--border); background: rgba(11, 22, 46, 0.45);
+      color: var(--text-subtitle);
+    }
+    .empty-state h3 { margin: 8px 0 6px; color: var(--text-primary); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(2, 6, 18, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-surface-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-neon), 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal-box.wide { max-width: 780px; }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .modal-title { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--text-primary); }
+    .modal-footer {
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;
+      margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    /* Image Zoom Lightbox */
+    #zoomModal {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(2, 6, 18, 0.94);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; gap: 14px;
+    }
+    #zoomImg {
+      max-width: 94vw; max-height: 78vh; object-fit: contain;
+      border-radius: 14px; border: 1px solid var(--border-strong);
+      transition: transform 0.18s ease;
+    }
+
+    /* QR Display */
+    .qr-box {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      width: 220px; height: 220px;
+      margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+    .qr-box img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+
+    /* Toast */
+    #toastWrap {
+      position: fixed; bottom: 84px; right: 16px; left: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 800;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 11px 18px; border-radius: 14px;
+      background: rgba(14, 28, 58, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.88rem; font-weight: 700;
+      box-shadow: var(--shadow-neon), var(--shadow-card);
+      max-width: 440px; text-align: center;
+    }
+    .toast.error { border-color: rgba(248, 113, 113, 0.7); color: #fecaca; }
+    .toast.success { border-color: rgba(52, 211, 153, 0.7); color: #a7f3d0; }
+
+    /* Invoice Preview */
+    .invoice-paper {
+      background: #081226;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      color: #f8fafc;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+      padding: 5px; border-radius: 14px;
+      background: rgba(6, 14, 34, 0.75); border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; min-width: 110px; min-height: 40px;
+      border: none; border-radius: 10px; background: transparent;
+      color: var(--text-subtitle); font-size: 0.84rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(2, 132, 199, 0.2));
+      color: var(--neon-blue-bright); border: 1px solid var(--border-strong);
+    }
+
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .text-sm { font-size: 0.85rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-sub { color: var(--text-subtitle); }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .bottom-nav { display: flex; }
+      .mobile-logo { display: flex; }
+      .content { padding: 14px 12px 92px; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 1.4rem; }
+      .topbar { padding: 10px 12px; }
+      .topbar-title { font-size: 1.02rem; }
+    }
+
+    /* Print Invoice Only */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      #appShell, #authScreen, #toastWrap, #particleCanvas, .no-print { display: none !important; }
+      #modalRoot { position: static !important; }
+      .modal-backdrop { position: static !important; background: #fff !important; padding: 0 !important; }
+      .modal-box { max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
+      .invoice-paper { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; }
+      .invoice-paper * { color: #000 !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <div id="bootLoader">
+    <div class="spinner"></div>
+    <div style="color:#7dd3fc;font-weight:700;font-size:0.95rem;">Loading HAPPY HOME…</div>
+  </div>
+
+  <!-- Welcome / Login Screen -->
+  <section id="authScreen" class="hidden">
+    <div class="auth-card">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M10 30L32 12L54 30V50C54 52.209 52.209 54 50 54H14C11.791 54 10 52.209 10 50V30Z" stroke="#38BDF8" stroke-width="3.5" fill="rgba(56,189,248,0.16)" stroke-linejoin="round"/>
+          <path d="M24 54V36H40V54" stroke="#FF2D95" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M35 20L27 32H34L29 44" stroke="#FACC15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">HAPPY HOME</h1>
+      <p class="auth-subtitle">All-in-One Hub for AC, Fridge, Washing Machine &amp; PCB Technicians. Learn, Share &amp; Grow Together.</p>
+      <div class="badge-row">
+        <span class="feature-badge yellow">⚙ Spare Parts</span>
+        <span class="feature-badge">▶ Repair Videos</span>
+        <span class="feature-badge pink">★ Buy &amp; Sell</span>
+      </div>
+      <button id="googleSignInBtn" class="google-btn" type="button">
+        <span class="google-icon-wrap" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+        </span>
+        Join / Sign in with Google
+      </button>
+      <p class="auth-note">Join our Technician Community • Free to explore • Built for every technician</p>
+      <div id="authError" class="auth-error hidden"></div>
+      <p class="auth-powered">Powered by Venkatesh Chinthala • Papam Pillodu</p>
+    </div>
+  </section>
+
+  <!-- Main Responsive App Shell -->
+  <div id="appShell" class="hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="side-brand-mark">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+            <path d="M10 30L32 12L54 30V50C54 52.209 52.209 54 50 54H14C11.791 54 10 52.209 10 50V30Z" stroke="#38BDF8" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M35 20L27 32H34L29 44" stroke="#FACC15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="side-brand-text">
+          <h2>HAPPY HOME</h2>
+          <span id="sidebarRoleLabel">Technician Hub</span>
+        </div>
+      </div>
+      <nav id="sideNav" class="nav-list" aria-label="Primary navigation"></nav>
+      <div class="side-footer">
+        <div class="user-chip">
+          <div id="sideAvatar" class="user-avatar">H</div>
+          <div class="user-meta">
+            <div id="sideUserName" class="u-name">Technician</div>
+            <div id="sideUserRole" class="u-role">Free Member</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="sideLangBtn" class="btn btn-sm" style="flex:1;" type="button">EN / తెలుగు</button>
+          <button id="sideSignOutBtn" class="btn btn-sm btn-danger" type="button" title="Sign Out">Exit</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="side-brand-mark mobile-logo" style="width:34px;height:34px;">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <path d="M10 30L32 12L54 30V50C54 52.209 52.209 54 50 54H14C11.791 54 10 52.209 10 50V30Z" stroke="#38BDF8" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M35 20L27 32H34L29 44" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 id="pageTitle" class="topbar-title">Dashboard</h1>
+            <div id="pageSub" class="topbar-sub">AC • Fridge • Washing Machine • PCB</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="rolePill" class="badge emerald">Hub</span>
+          <button id="topLangBtn" class="btn btn-sm" type="button">EN</button>
+        </div>
+      </header>
+
+      <main id="content" class="content"></main>
+    </div>
+
+    <nav id="bottomNav" class="bottom-nav" aria-label="Mobile navigation"></nav>
+  </div>
+
+  <!-- Dynamic Modal Container -->
+  <div id="modalRoot"></div>
+
+  <!-- Image Zoom Lightbox -->
+  <div id="zoomModal" class="hidden" role="dialog" aria-modal="true">
+    <img id="zoomImg" src="" alt="Preview" />
+    <div class="flex gap-2">
+      <button id="zoomOutBtn" class="btn btn-sm" type="button">−</button>
+      <button id="zoomResetBtn" class="btn btn-sm" type="button">100%</button>
+      <button id="zoomInBtn" class="btn btn-sm" type="button">+</button>
+      <button id="zoomCloseBtn" class="btn btn-sm btn-danger" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="toastWrap" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+      query, where, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    // ------------------------------------------------------------------
+    // 1. FIREBASE CONFIGURATION & CONSTANTS
+    // ------------------------------------------------------------------
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA8Znzk4kvO2clDtDsuXnCIEJdiNCOBRAo",
+      authDomain: "gen-lang-client-0350207831.firebaseapp.com",
+      projectId: "gen-lang-client-0350207831",
+      storageBucket: "gen-lang-client-0350207831.firebasestorage.app",
+      messagingSenderId: "841279891168",
+      // Replace with your Web App ID from Firebase Console → Project Settings → Your apps (Web)
+      appId: "1:841279891168:web:0000000000000000000000",
+    };
+    const FIRESTORE_DATABASE_ID = "ai-studio-android-happyhom-af334ffd-0ea7-4639-8a95-d78b66c6fec9";
+    const ADMIN_EMAIL = "chvenkatesh2822@gmail.com";
+    const DEFAULT_UPI_ID = "happyhome.services@upi";
+    const DEFAULT_PAYEE_NAME = "HAPPY HOMES";
+    const DEFAULT_CREATOR_NAME = "Venkatesh Chinthala";
+    const DEFAULT_CREATOR_INSTAGRAM = "@Papam Pillodu";
+    const SINGLE_UNLOCK_PRICE = 49;
+    const MONTHLY_PRO_PRICE = 299;
+    const SILENT_MRP_HOLD_MS = 4000;
+    const APPLIANCES = ['AC', 'REFRIGERATOR', 'WASHING_MACHINE', 'PCB'];
+    const APPLIANCE_LABELS = {
+      AC: 'AC',
+      REFRIGERATOR: 'Fridge',
+      WASHING_MACHINE: 'Washing Machine',
+      PCB: 'PCB'
+    };
+
+    const firebaseApp = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp, FIRESTORE_DATABASE_ID);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    // ------------------------------------------------------------------
+    // 2. TRANSLATIONS (EN / TE)
+    // ------------------------------------------------------------------
+    const I18N = {
+      en: {
+        dashboard: 'Dashboard', jobs: 'Service Jobs', customers: 'Customer 360',
+        finance: 'Finance & Invoice', parts: 'Spare Parts', marketplace: 'Marketplace',
+        videos: 'Repair Videos', inbox: 'Admin Inbox', settings: 'Settings', more: 'More',
+        suggestPart: 'Suggest Spare Part / Share Problem',
+        suggestVideo: 'Suggest Video / Share Topic',
+        addPart: 'Add Spare Part', addJob: 'New Service Job', addVideo: 'Add Video',
+        postListing: 'Post Buy / Sell Listing',
+        unlockContact: 'Unlock Seller Contact', upgradePro: 'Upgrade to Pro',
+        signOut: 'Sign Out', searchParts: 'Search part name, brand, model…',
+        searchVideos: 'Search title, error code, creator…',
+        searchMarket: 'Search spare parts, city, brand…',
+        searchJobs: 'Search customer, phone, code, brand…',
+        searchCustomers: 'Search customer name, phone, village…',
+        creatorNote: 'Once approved by Admin, your name and YouTube/Instagram ID will be displayed right under your video so other technicians can follow and support you!'
+      },
+      te: {
+        dashboard: 'డ్యాష్‌బోర్డ్', jobs: 'సర్వీస్ జాబ్స్', customers: 'కస్టమర్ 360',
+        finance: 'ఫైనాన్స్ & ఇన్‌వాయిస్', parts: 'స్పేర్ పార్ట్స్', marketplace: 'మార్కెట్‌ప్లేస్',
+        videos: 'రిపేర్ వీడియోలు', inbox: 'అడ్మిన్ ఇన్‌బాక్స్', settings: 'సెట్టింగ్స్', more: 'మరిన్ని',
+        suggestPart: 'స్పేర్ పార్ట్ / సమస్య సూచించండి',
+        suggestVideo: 'వీడియో / టాపిక్ సూచించండి',
+        addPart: 'స్పేర్ పార్ట్ జోడించండి', addJob: 'కొత్త సర్వీస్ జాబ్', addVideo: 'వీడియో జోడించండి',
+        postListing: 'అమ్మకం / కొనుగోలు పోస్ట్',
+        unlockContact: 'సెల్లర్ నంబర్ అన్‌లాక్', upgradePro: 'ప్రో ప్లాన్ తీసుకోండి',
+        signOut: 'సైన్ అవుట్', searchParts: 'పార్ట్ పేరు, బ్రాండ్, మోడల్ వెతకండి…',
+        searchVideos: 'వీడియో, ఎర్రర్ కోడ్, క్రియేటర్ వెతకండి…',
+        searchMarket: 'పార్ట్, నగరం, బ్రాండ్ వెతకండి…',
+        searchJobs: 'కస్టమర్, ఫోన్, కోడ్ వెతకండి…',
+        searchCustomers: 'కస్టమర్ పేరు, ఫోన్, గ్రామం వెతకండి…',
+        creatorNote: 'అడ్మిన్ ఆమోదించిన తర్వాత, ఇతర టెక్నీషియన్లు మిమ్మల్ని ఫాలో అవ్వడానికి మీ పేరు మరియు YouTube/Instagram ID వీడియో కింద ప్రదర్శించబడుతుంది!'
+      }
+    };
+    const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+
+    // ------------------------------------------------------------------
+    // 3. APP STATE
+    // ------------------------------------------------------------------
+    const state = {
+      user: null,
+      isAdmin: false,
+      lang: 'en',
+      screen: 'dashboard',
+      inboxTab: 'payments',
+      financeTab: 'payments',
+      zoomScale: 1,
+      filters: {
+        partAppliance: 'ALL', partSearch: '',
+        videoAppliance: 'ALL', videoSearch: '',
+        marketType: 'ALL', marketAppliance: 'ALL', marketSearch: '',
+        jobStatus: 'ALL', jobSearch: '',
+        customerSearch: '', selectedCustomerKey: null
+      },
+      paymentConfig: { upiId: DEFAULT_UPI_ID, payeeName: DEFAULT_PAYEE_NAME, qrImageBase64: '' },
+      entitlement: { proActive: false, proExpiryMillis: 0 },
+      unlockedContacts: new Set(),
+      myPaymentRequests: [],
+      spareParts: [],
+      partSuggestions: [],
+      marketplaceListings: [],
+      revealedContacts: {},
+      videos: [],
+      videoSuggestions: [],
+      videoLikes: {},
+      videoComments: {},
+      // Admin-only private collections
+      serviceJobs: [],
+      customers: [],
+      payments: [],
+      expenses: [],
+      paymentRequests: []
+    };
+
+    // ------------------------------------------------------------------
+    // 4. SECURITY & UTILITY HELPERS
+    // ------------------------------------------------------------------
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeHttpUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch { return false; }
+    }
+
+    function isSafeImageSrc(src) {
+      if (!src || typeof src !== 'string') return false;
+      const trimmed = src.trim();
+      if (trimmed.startsWith('data:image/')) return true;
+      return isSafeHttpUrl(trimmed);
+    }
+
+    function normalizeSocialUrl(value, type) {
+      const v = String(value || '').trim();
+      if (!v) return '';
+      if (isSafeHttpUrl(v)) return v;
+      if (type === 'ig') {
+        const handle = v.replace(/^@+/, '').replace(/\s+/g, '');
+        return handle ? `https://instagram.com/${encodeURIComponent(handle)}` : '';
+      }
+      if (type === 'yt') {
+        if (v.startsWith('@')) return `https://youtube.com/${encodeURIComponent(v)}`;
+        return `https://www.youtube.com/results?search_query=${encodeURIComponent(v)}`;
+      }
+      return '';
+    }
+
+    function normalizePhone(phone) {
+      return String(phone || '').replace(/[^\d]/g, '').slice(-12);
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function formatDate(tsOrMs) {
+      if (!tsOrMs) return '—';
+      let ms = 0;
+      if (typeof tsOrMs === 'number') ms = tsOrMs;
+      else if (tsOrMs?.toMillis) ms = tsOrMs.toMillis();
+      else if (tsOrMs?.seconds) ms = tsOrMs.seconds * 1000;
+      if (!ms) return '—';
+      return new Date(ms).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function cleanPayload(obj) {
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== undefined && v !== null && v !== '') out[k] = v;
+      }
+      return out;
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return '';
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = String(url).match(re);
+        if (m) return m[1];
+      }
+      return '';
+    }
+
+    function detectVideoPlatform(url) {
+      const low = String(url || '').toLowerCase();
+      if (low.includes('instagram.com') || low.includes('instagr.am')) return 'INSTAGRAM';
+      return 'YOUTUBE';
+    }
+
+    function hasActivePro() {
+      if (state.isAdmin) return true;
+      return Boolean(state.entitlement.proActive && Number(state.entitlement.proExpiryMillis) > Date.now());
+    }
+
+    function canViewContact(listing) {
+      if (!listing || !state.user) return false;
+      if (state.isAdmin || listing.sellerUid === state.user.uid) return true;
+      if (hasActivePro()) return true;
+      return state.unlockedContacts.has(listing.id);
+    }
+
+    function pendingApprovalsCount() {
+      if (!state.isAdmin) return 0;
+      const p = state.paymentRequests.filter(x => x.status === 'pending').length;
+      const s = state.partSuggestions.filter(x => x.status === 'pending').length;
+      const m = state.marketplaceListings.filter(x => x.status === 'pending').length;
+      const v = state.videoSuggestions.filter(x => x.status === 'PENDING').length;
+      return p + s + m + v;
+    }
+
+    function toast(msg, kind = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${kind}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function rerenderKeepingFocus(renderFn, el, inputId) {
+      const prev = document.getElementById(inputId);
+      const start = prev ? prev.selectionStart : null;
+      const end = prev ? prev.selectionEnd : null;
+      renderFn(el);
+      el.querySelectorAll('[data-zoom]').forEach(img => {
+        img.addEventListener('click', () => openZoom(img.dataset.zoom));
+      });
+      const next = document.getElementById(inputId);
+      if (next) {
+        next.focus();
+        if (start !== null && end !== null) {
+          try { next.setSelectionRange(start, end); } catch {}
+        }
+      }
+    }
+
+    async function compressImageFile(file, maxDim = 900, quality = 0.72, maxChars = 190000) {
+      if (!file) return '';
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = dataUrl;
+      });
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      let scale = Math.min(1, maxDim / Math.max(w, h));
+      let q = quality;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const tw = Math.max(120, Math.round(w * scale));
+        const th = Math.max(120, Math.round(h * scale));
+        canvas.width = tw;
+        canvas.height = th;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        const out = canvas.toDataURL('image/jpeg', q);
+        if (out.length <= maxChars) return out;
+        q = Math.max(0.35, q - 0.1);
+        scale *= 0.82;
+      }
+      throw new Error('Image is too large. Please pick a smaller image.');
+    }
+
+    // Telegram-style Canvas Particle Dissolve Animation
+    function dissolveElement(el, onComplete) {
+      if (!el) { if (onComplete) onComplete(); return; }
+      const rect = el.getBoundingClientRect();
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38BDF8', '#7DD3FC', '#FF2D95', '#FACC15', '#34D399', '#E2E8F0'];
+      const particles = [];
+      const count = Math.min(110, Math.max(48, Math.round((rect.width * rect.height) / 520)));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: rect.left + Math.random() * rect.width,
+          y: rect.top + Math.random() * rect.height,
+          vx: (Math.random() - 0.35) * 4.2,
+          vy: -Math.random() * 2.8 - 0.4,
+          size: 2.2 + Math.random() * 3.8,
+          alpha: 1,
+          life: 0.72 + Math.random() * 0.42,
+          color: colors[i % colors.length]
+        });
+      }
+      el.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'scale(0.95)';
+      let start = performance.now();
+      function tick(now) {
+        const dt = (now - start) / 1000;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.alpha = Math.max(0, 1 - dt / p.life);
+          if (p.alpha > 0.02) {
+            alive++;
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (alive > 0 && dt < 1.2) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (onComplete) onComplete();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ------------------------------------------------------------------
+    // 5. SVG ICONS
+    // ------------------------------------------------------------------
+    const ICON = {
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
+      jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+      users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg>',
+      parts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+      market: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>',
+      inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+      settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+    };
+
+    // ------------------------------------------------------------------
+    // 6. FIRESTORE DATA LOADING
+    // ------------------------------------------------------------------
+    async function loadAllData() {
+      if (!state.user) return;
+      const uid = state.user.uid;
+      try {
+        const payCfgSnap = await getDoc(doc(db, 'publicConfig', 'payment'));
+        if (payCfgSnap.exists()) {
+          const d = payCfgSnap.data();
+          state.paymentConfig = {
+            upiId: d.upiId || DEFAULT_UPI_ID,
+            payeeName: d.payeeName || DEFAULT_PAYEE_NAME,
+            qrImageBase64: d.qrImageBase64 || ''
+          };
+        }
+      } catch (e) { console.warn('payment config:', e); }
+
+      const tasks = [
+        getDocs(collection(db, 'spareParts')).then(s => {
+          state.spareParts = s.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        }).catch(e => console.warn('spareParts:', e)),
+
+        getDocs(collection(db, 'videos')).then(s => {
+          state.videos = s.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        }).catch(e => console.warn('videos:', e)),
+
+        getDoc(doc(db, 'userEntitlements', uid)).then(s => {
+          if (s.exists()) state.entitlement = s.data();
+        }).catch(e => console.warn('entitlement:', e)),
+
+        getDocs(collection(db, 'userEntitlements', uid, 'unlockedContacts')).then(s => {
+          state.unlockedContacts = new Set(s.docs.map(d => d.id));
+        }).catch(e => console.warn('unlockedContacts:', e))
+      ];
+
+      if (state.isAdmin) {
+        tasks.push(
+          getDocs(collection(db, 'partSuggestions')).then(s => {
+            state.partSuggestions = s.docs.map(d => ({ id: d.id, ...d.data() }));
+          }).catch(e => console.warn('partSuggestions:', e)),
+          getDocs(collection(db, 'marketplaceListings')).then(s => {
+            state.marketplaceListings = s.docs.map(d => ({ id: d.id, ...d.data() }));
+          }).catch(e => console.warn('marketplaceListings:', e)),
+          getDocs(collection(db, 'videoSuggestions')).then(s => {
+            state.videoSuggestions = s.docs.map(d => ({ id: d.id, ...d.data() }));
+          }).catch(e => console.warn('videoSuggestions:', e)),
+          getDocs(collection(db, 'paymentRequests')).then(s => {
+            state.paymentRequests = s.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          }).catch(e => console.warn('paymentRequests:', e)),
+          getDocs(collection(db, 'users', uid, 'service_jobs')).then(s => {
+            state.serviceJobs = s.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.jobDateMillis || 0) - (a.jobDateMillis || 0));
+          }).catch(e => console.warn('service_jobs:', e)),
+          getDocs(collection(db, 'users', uid, 'customers')).then(s => {
+            state.customers = s.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          }).catch(e => console.warn('customers:', e)),
+          getDocs(collection(db, 'users', uid, 'payments')).then(s => {
+            state.payments = s.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.paymentDateMillis || 0) - (a.paymentDateMillis || 0));
+          }).catch(e => console.warn('payments:', e)),
+          getDocs(collection(db, 'users', uid, 'expenses')).then(s => {
+            state.expenses = s.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.expenseDateMillis || 0) - (a.expenseDateMillis || 0));
+          }).catch(e => console.warn('expenses:', e))
+        );
+      } else {
+        tasks.push(
+          Promise.all([
+            getDocs(query(collection(db, 'partSuggestions'), where('status', '==', 'approved'))),
+            getDocs(query(collection(db, 'partSuggestions'), where('submittedByUid', '==', uid)))
+          ]).then(([a, b]) => {
+            const map = new Map();
+            a.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+            b.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+            state.partSuggestions = [...map.values()];
+          }).catch(e => console.warn('partSuggestions(tech):', e)),
+
+          Promise.all([
+            getDocs(query(collection(db, 'marketplaceListings'), where('status', '==', 'approved'))),
+            getDocs(query(collection(db, 'marketplaceListings'), where('sellerUid', '==', uid)))
+          ]).then(([a, b]) => {
+            const map = new Map();
+            a.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+            b.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+            state.marketplaceListings = [...map.values()];
+          }).catch(e => console.warn('marketplaceListings(tech):', e)),
+
+          getDocs(query(collection(db, 'paymentRequests'), where('userId', '==', uid))).then(s => {
+            state.myPaymentRequests = s.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          }).catch(e => console.warn('paymentRequests(tech):', e))
+        );
+      }
+
+      await Promise.all(tasks);
+      render();
+    }
+
+    // ------------------------------------------------------------------
+    // 7. NAVIGATION & SHELL RENDERING
+    // ------------------------------------------------------------------
+    function getNavItems() {
+      const items = [
+        { id: 'dashboard', label: t('dashboard'), icon: ICON.home }
+      ];
+      if (state.isAdmin) {
+        items.push(
+          { id: 'jobs', label: t('jobs'), icon: ICON.jobs },
+          { id: 'customers', label: t('customers'), icon: ICON.users },
+          { id: 'finance', label: t('finance'), icon: ICON.wallet }
+        );
+      }
+      items.push(
+        { id: 'parts', label: t('parts'), icon: ICON.parts },
+        { id: 'marketplace', label: t('marketplace'), icon: ICON.market },
+        { id: 'videos', label: t('videos'), icon: ICON.video }
+      );
+      if (state.isAdmin) {
+        items.push({ id: 'inbox', label: t('inbox'), icon: ICON.inbox, badge: pendingApprovalsCount() });
+      }
+      items.push({ id: 'settings', label: t('settings'), icon: ICON.settings });
+      return items;
+    }
+
+    function navigate(screen) {
+      state.screen = screen;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      render();
+    }
+
+    function renderChrome() {
+      const items = getNavItems();
+      if (!items.some(i => i.id === state.screen)) state.screen = 'dashboard';
+      const active = items.find(i => i.id === state.screen) || items[0];
+
+      document.getElementById('pageTitle').textContent = active.label;
+      document.getElementById('pageSub').textContent = state.isAdmin
+        ? 'Admin Management • Full Sync'
+        : (hasActivePro() ? 'Pro Technician Member • Unlimited Access' : 'Technician Hub • Read-Only Community');
+
+      const pill = document.getElementById('rolePill');
+      if (state.isAdmin) {
+        pill.className = 'badge pink'; pill.textContent = 'Admin';
+      } else if (hasActivePro()) {
+        pill.className = 'badge yellow'; pill.textContent = 'Pro';
+      } else {
+        pill.className = 'badge emerald'; pill.textContent = 'Hub';
+      }
+
+      document.getElementById('sidebarRoleLabel').textContent = state.isAdmin ? 'Admin Console' : 'Technician Hub';
+      document.getElementById('sideUserName').textContent = state.user?.displayName || state.user?.email || 'Technician';
+      document.getElementById('sideUserRole').textContent = state.isAdmin
+        ? 'Verified Admin'
+        : (hasActivePro() ? 'Monthly Pro Active' : 'Free Member');
+      document.getElementById('topLangBtn').textContent = state.lang === 'en' ? 'తెలుగు' : 'EN';
+      document.getElementById('sideLangBtn').textContent = state.lang === 'en' ? 'EN / తెలుగు' : 'తెలుగు / EN';
+
+      const avatar = document.getElementById('sideAvatar');
+      if (state.user?.photoURL && isSafeHttpUrl(state.user.photoURL)) {
+        avatar.innerHTML = `<img src="${escapeHtml(state.user.photoURL)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      } else {
+        avatar.textContent = (state.user?.displayName || 'H').charAt(0).toUpperCase();
+      }
+
+      // Sidebar Nav
+      document.getElementById('sideNav').innerHTML = items.map(it => `
+        <button class="nav-btn ${it.id === state.screen ? 'active' : ''}" data-nav="${it.id}" type="button">
+          ${it.icon}
+          <span>${escapeHtml(it.label)}</span>
+          ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ''}
+        </button>
+      `).join('');
+      document.querySelectorAll('#sideNav [data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.dataset.nav));
+      });
+
+      // Bottom Mobile Nav (5 crisp tabs)
+      const mobileTabs = state.isAdmin
+        ? [
+            { id: 'dashboard', label: 'Home', icon: ICON.home },
+            { id: 'jobs', label: 'Jobs', icon: ICON.jobs },
+            { id: 'parts', label: 'Parts', icon: ICON.parts },
+            { id: 'marketplace', label: 'Market', icon: ICON.market },
+            { id: '__more', label: 'More', icon: ICON.menu, badge: pendingApprovalsCount() }
+          ]
+        : [
+            { id: 'dashboard', label: 'Home', icon: ICON.home },
+            { id: 'parts', label: 'Parts', icon: ICON.parts },
+            { id: 'marketplace', label: 'Market', icon: ICON.market },
+            { id: 'videos', label: 'Videos', icon: ICON.video },
+            { id: 'settings', label: 'Settings', icon: ICON.settings }
+          ];
+      document.getElementById('bottomNav').innerHTML = mobileTabs.map(it => `
+        <button class="bnav-btn ${it.id === state.screen ? 'active' : ''}" data-bnav="${it.id}" type="button">
+          ${it.icon}
+          <span>${escapeHtml(it.label)}</span>
+          ${it.badge ? '<span class="bnav-dot"></span>' : ''}
+        </button>
+      `).join('');
+      document.querySelectorAll('#bottomNav [data-bnav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.bnav === '__more') openMoreSheet();
+          else navigate(btn.dataset.bnav);
+        });
+      });
+    }
+
+    function openMoreSheet() {
+      const extra = [
+        { id: 'customers', label: t('customers'), icon: ICON.users },
+        { id: 'finance', label: t('finance'), icon: ICON.wallet },
+        { id: 'videos', label: t('videos'), icon: ICON.video },
+        { id: 'inbox', label: t('inbox'), icon: ICON.inbox, badge: pendingApprovalsCount() },
+        { id: 'settings', label: t('settings'), icon: ICON.settings }
+      ];
+      openModal('Quick Menu', `
+        <div class="grid grid-2">
+          ${extra.map(it => `
+            <button class="btn" style="justify-content:flex-start;min-height:52px;" data-more="${it.id}" type="button">
+              ${it.icon}
+              <span>${escapeHtml(it.label)}</span>
+              ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ''}
+            </button>
+          `).join('')}
+        </div>
+      `, `<button class="btn btn-ghost" data-close-modal type="button">Close</button>`);
+      document.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => {
+        closeModal(); navigate(b.dataset.more);
+      }));
+    }
+
+    // ------------------------------------------------------------------
+    // 8. MODAL & ZOOM HELPERS
+    // ------------------------------------------------------------------
+    function openModal(title, bodyHtml, footerHtml = '', wide = false) {
+      const root = document.getElementById('modalRoot');
+      root.innerHTML = `
+        <div class="modal-backdrop" id="activeBackdrop">
+          <div class="modal-box ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">
+            <div class="modal-header">
+              <h3 class="modal-title">${escapeHtml(title)}</h3>
+              <button class="btn btn-sm btn-ghost btn-icon no-print" data-close-modal type="button" aria-label="Close">✕</button>
+            </div>
+            <div id="modalBody">${bodyHtml}</div>
+            ${footerHtml ? `<div class="modal-footer no-print">${footerHtml}</div>` : ''}
+          </div>
+        </div>
+      `;
+      root.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+      document.getElementById('activeBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'activeBackdrop') closeModal();
+      });
+    }
+
+    function closeModal() {
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+
+    function openZoom(src) {
+      if (!isSafeImageSrc(src)) return;
+      state.zoomScale = 1;
+      const img = document.getElementById('zoomImg');
+      img.src = src;
+      img.style.transform = 'scale(1)';
+      document.getElementById('zoomModal').classList.remove('hidden');
+    }
+
+    // ------------------------------------------------------------------
+    // 9. SCREEN RENDERERS
+    // ------------------------------------------------------------------
+    function render() {
+      if (!state.user) return;
+      renderChrome();
+      const el = document.getElementById('content');
+      switch (state.screen) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'jobs': renderJobs(el); break;
+        case 'customers': renderCustomers(el); break;
+        case 'finance': renderFinance(el); break;
+        case 'parts': renderParts(el); break;
+        case 'marketplace': renderMarketplace(el); break;
+        case 'videos': renderVideos(el); break;
+        case 'inbox': renderInbox(el); break;
+        case 'settings': renderSettings(el); break;
+        default: renderDashboard(el);
+      }
+      // Global zoom click handler on images
+      el.querySelectorAll('[data-zoom]').forEach(img => {
+        img.addEventListener('click', () => openZoom(img.dataset.zoom));
+      });
+    }
+
+    // ---- DASHBOARD ----
+    function renderDashboard(el) {
+      const pending = pendingApprovalsCount();
+      if (state.isAdmin) {
+        const totalRevenue = state.serviceJobs.reduce((s, j) => s + (Number(j.grandTotal) || 0), 0);
+        const totalReceived = state.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalPending = state.serviceJobs.reduce((s, j) => s + Math.max(0, Number(j.pendingAmount) || 0), 0);
+        const lowStock = state.spareParts.filter(p => (Number(p.quantity) || 0) <= (Number(p.lowStockThreshold) || 2)).length;
+        const recent = state.serviceJobs.slice(0, 6);
+
+        el.innerHTML = `
+          ${pending > 0 ? `
+            <div class="alert-banner">
+              <div>
+                <div class="font-bold" style="color:#ff85c0;">🔔 ${pending} Pending Approval${pending > 1 ? 's' : ''} Waiting</div>
+                <div class="text-sm text-sub">Review payment proofs, spare part suggestions, marketplace posts &amp; videos.</div>
+              </div>
+              <button class="btn btn-pink btn-sm" id="dashOpenInbox" type="button">Open Inbox</button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-4 mb-3">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Jobs</span>
+              <span class="kpi-value blue">${state.serviceJobs.length}</span>
+              <span class="kpi-foot">${state.serviceJobs.filter(j => j.status === 'COMPLETED').length} completed</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Revenue Billed</span>
+              <span class="kpi-value emerald">${formatINR(totalRevenue)}</span>
+              <span class="kpi-foot">Received: ${formatINR(totalReceived)}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pending Dues</span>
+              <span class="kpi-value pink">${formatINR(totalPending)}</span>
+              <span class="kpi-foot">${state.serviceJobs.filter(j => j.paymentStatus !== 'PAID').length} unpaid/partial</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Spare Parts</span>
+              <span class="kpi-value yellow">${state.spareParts.length}</span>
+              <span class="kpi-foot">${lowStock} low stock alert${lowStock === 1 ? '' : 's'}</span>
+            </div>
+          </div>
+
+          <div class="glass-card mb-3">
+            <div class="section-header" style="margin-bottom:10px;">
+              <h2 class="section-title">Quick Actions</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-primary btn-sm" data-qa="newJob" type="button">+ ${t('addJob')}</button>
+              <button class="btn btn-warning btn-sm" data-qa="newPart" type="button">+ ${t('addPart')}</button>
+              <button class="btn btn-pink btn-sm" data-qa="newVideo" type="button">+ ${t('addVideo')}</button>
+              <button class="btn btn-emerald btn-sm" data-qa="finance" type="button">Record Payment</button>
+              <button class="btn btn-sm" data-qa="inbox" type="button">Approvals (${pending})</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="section-header">
+              <h2 class="section-title">Recent Service Jobs</h2>
+              <button class="btn btn-sm btn-ghost" id="dashAllJobs" type="button">View All</button>
+            </div>
+            ${recent.length === 0 ? `<div class="empty-state">No service jobs yet. Tap "New Service Job" to create your first job.</div>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Code</th><th>Customer</th><th>Appliance</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+                  <tbody>
+                    ${recent.map(j => `
+                      <tr>
+                        <td class="font-bold" style="color:var(--neon-blue-bright);">${escapeHtml(j.jobCode)}</td>
+                        <td>${escapeHtml(j.customerName)}<br><span class="text-xs text-muted">${escapeHtml(j.customerPhone)}</span></td>
+                        <td>${escapeHtml(APPLIANCE_LABELS[j.applianceType] || j.applianceType)} ${escapeHtml(j.brand || '')}</td>
+                        <td><span class="badge ${j.status === 'COMPLETED' ? 'emerald' : j.status === 'IN_PROGRESS' ? 'yellow' : ''}">${escapeHtml(j.status)}</span></td>
+                        <td class="font-bold" style="color:var(--emerald);">${formatINR(j.grandTotal)}</td>
+                        <td><button class="btn btn-sm" data-inv="${j.id}" type="button">Invoice</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+        document.getElementById('dashOpenInbox')?.addEventListener('click', () => navigate('inbox'));
+        document.getElementById('dashAllJobs')?.addEventListener('click', () => navigate('jobs'));
+        el.querySelectorAll('[data-qa]').forEach(b => b.addEventListener('click', () => {
+          const qa = b.dataset.qa;
+          if (qa === 'newJob') openJobModal();
+          else if (qa === 'newPart') openPartModal();
+          else if (qa === 'newVideo') openVideoModal();
+          else if (qa === 'finance') navigate('finance');
+          else if (qa === 'inbox') navigate('inbox');
+        }));
+        el.querySelectorAll('[data-inv]').forEach(b => b.addEventListener('click', () => {
+          const j = state.serviceJobs.find(x => x.id === b.dataset.inv);
+          if (j) openInvoiceModal(j);
+        }));
+      } else {
+        const pro = hasActivePro();
+        const approvedMarket = state.marketplaceListings.filter(m => m.status === 'approved').length;
+        el.innerHTML = `
+          <div class="glass-card blue-glow mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="badge ${pro ? 'yellow' : 'emerald'} mb-2">${pro ? '★ Monthly Pro Active' : 'Free Technician Member'}</span>
+                <h2 style="margin:6px 0 4px;font-size:1.35rem;">Welcome, ${escapeHtml(state.user.displayName || 'Technician')}!</h2>
+                <p class="text-sm text-sub" style="margin:0;">Browse MRP spare parts, learn from repair videos, share your own topics with credit, and trade parts in the community marketplace.</p>
+              </div>
+              ${!pro ? `<button class="btn btn-pink" id="hubUpgradeBtn" type="button">★ ${t('upgradePro')} • ${formatINR(MONTHLY_PRO_PRICE)}/mo</button>` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-3 mb-3">
+            <div class="kpi-card">
+              <span class="kpi-label">Spare Parts Catalog</span>
+              <span class="kpi-value yellow">${state.spareParts.length}</span>
+              <span class="kpi-foot">MRP reference pricing</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Repair Videos</span>
+              <span class="kpi-value blue">${state.videos.length}</span>
+              <span class="kpi-foot">YouTube &amp; Instagram tutorials</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Marketplace Posts</span>
+              <span class="kpi-value pink">${approvedMarket}</span>
+              <span class="kpi-foot">Verified Buy &amp; Sell listings</span>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 class="section-title mb-3">Explore Community Hub</h2>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-warning btn-sm" id="hubParts" type="button">⚙ ${t('parts')}</button>
+              <button class="btn btn-primary btn-sm" id="hubVideos" type="button">▶ ${t('videos')}</button>
+              <button class="btn btn-pink btn-sm" id="hubMarket" type="button">★ ${t('marketplace')}</button>
+              <button class="btn btn-emerald btn-sm" id="hubSugPart" type="button">+ ${t('suggestPart')}</button>
+              <button class="btn btn-sm" id="hubSugVideo" type="button">+ ${t('suggestVideo')}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('hubUpgradeBtn')?.addEventListener('click', () => openPaymentModal('MONTHLY_PRO', MONTHLY_PRO_PRICE, null));
+        document.getElementById('hubParts').addEventListener('click', () => navigate('parts'));
+        document.getElementById('hubVideos').addEventListener('click', () => navigate('videos'));
+        document.getElementById('hubMarket').addEventListener('click', () => navigate('marketplace'));
+        document.getElementById('hubSugPart').addEventListener('click', () => openSuggestPartModal());
+        document.getElementById('hubSugVideo').addEventListener('click', () => openSuggestVideoModal());
+      }
+    }
+
+    // ---- SERVICE JOBS (Admin) ----
+    function renderJobs(el) {
+      if (!state.isAdmin) { el.innerHTML = `<div class="empty-state"><h3>Admin Only</h3><p>Private workshop jobs are restricted to the Admin.</p></div>`; return; }
+      const q = state.filters.jobSearch.toLowerCase().trim();
+      const st = state.filters.jobStatus;
+      const list = state.serviceJobs.filter(j => {
+        if (st !== 'ALL' && j.status !== st) return false;
+        if (!q) return true;
+        return [j.jobCode, j.customerName, j.customerPhone, j.brand, j.modelNumber, j.village, j.errorCode]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+      el.innerHTML = `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Service Jobs (${list.length})</h2>
+            <div class="section-sub">Track repairs, GPS locations, payments &amp; WhatsApp invoices.</div>
+          </div>
+          <button class="btn btn-primary" id="newJobBtn" type="button">+ ${t('addJob')}</button>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">${ICON.search}<input id="jobSearch" value="${escapeHtml(state.filters.jobSearch)}" placeholder="${t('searchJobs')}" /></div>
+        </div>
+        <div class="chip-bar">
+          ${['ALL','PENDING','IN_PROGRESS','COMPLETED','WARRANTY'].map(s => `
+            <button class="chip ${st === s ? 'active' : ''}" data-jst="${s}" type="button">${s}</button>
+          `).join('')}
+        </div>
+        ${list.length === 0 ? `<div class="empty-state"><h3>No matching jobs</h3><p>Create a new service job to start tracking.</p></div>` : `
+          <div class="grid grid-auto">
+            ${list.map(j => `
+              <article class="glass-card" id="job-card-${j.id}">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="badge">${escapeHtml(j.jobCode)}</span>
+                  <span class="badge ${j.status === 'COMPLETED' ? 'emerald' : j.status === 'IN_PROGRESS' ? 'yellow' : j.status === 'WARRANTY' ? 'purple' : ''}">${escapeHtml(j.status)}</span>
+                </div>
+                <h3 class="pink-title">${escapeHtml(j.customerName)}</h3>
+                <div class="text-sm text-sub mt-2">${escapeHtml(APPLIANCE_LABELS[j.applianceType] || j.applianceType)} ${escapeHtml(j.brand || '')} ${escapeHtml(j.modelNumber || '')}</div>
+                ${j.errorCode ? `<div class="text-xs mt-2"><span class="badge yellow">Err: ${escapeHtml(j.errorCode)}</span></div>` : ''}
+                ${j.problemDescription ? `<p class="text-sm text-sub mt-2" style="margin-bottom:8px;">${escapeHtml(j.problemDescription)}</p>` : ''}
+                <div class="flex items-center justify-between mt-2" style="padding-top:8px;border-top:1px solid rgba(56,189,248,0.14);">
+                  <div>
+                    <div class="price-emerald">${formatINR(j.grandTotal)}</div>
+                    <div class="text-xs text-muted">${escapeHtml(j.paymentStatus)} • Due: ${formatINR(j.pendingAmount)}</div>
+                  </div>
+                  <div class="text-xs text-muted">${formatDate(j.jobDateMillis)}</div>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button class="btn btn-sm btn-emerald" data-jinv="${j.id}" type="button">Invoice</button>
+                  <button class="btn btn-sm" data-jcust="${j.id}" type="button">Customer 360</button>
+                  ${isSafeHttpUrl(j.gpsMapsUrl) ? `<a class="btn btn-sm" href="${escapeHtml(j.gpsMapsUrl)}" target="_blank" rel="noopener noreferrer">Map</a>` : ''}
+                  <button class="btn btn-sm" data-jedit="${j.id}" type="button">Edit</button>
+                  <button class="btn btn-sm btn-danger" data-jdel="${j.id}" type="button">Delete</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `}
+      `;
+      document.getElementById('newJobBtn').addEventListener('click', () => openJobModal());
+      document.getElementById('jobSearch').addEventListener('input', (e) => { state.filters.jobSearch = e.target.value; rerenderKeepingFocus(renderJobs, el, 'jobSearch'); });
+      el.querySelectorAll('[data-jst]').forEach(b => b.addEventListener('click', () => { state.filters.jobStatus = b.dataset.jst; renderJobs(el); }));
+      el.querySelectorAll('[data-jinv]').forEach(b => b.addEventListener('click', () => {
+        const j = state.serviceJobs.find(x => x.id === b.dataset.jinv); if (j) openInvoiceModal(j);
+      }));
+      el.querySelectorAll('[data-jcust]').forEach(b => b.addEventListener('click', () => {
+        const j = state.serviceJobs.find(x => x.id === b.dataset.jcust);
+        if (j) { state.filters.selectedCustomerKey = normalizePhone(j.customerPhone) || j.customerName; navigate('customers'); }
+      }));
+      el.querySelectorAll('[data-jedit]').forEach(b => b.addEventListener('click', () => {
+        const j = state.serviceJobs.find(x => x.id === b.dataset.jedit); if (j) openJobModal(j);
+      }));
+      el.querySelectorAll('[data-jdel]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.jdel;
+        const card = document.getElementById(`job-card-${id}`);
+        if (!confirm('Delete this service job?')) return;
+        dissolveElement(card, async () => {
+          try {
+            await deleteDoc(doc(db, 'users', state.user.uid, 'service_jobs', id));
+            state.serviceJobs = state.serviceJobs.filter(x => x.id !== id);
+            toast('Job deleted', 'success');
+            renderJobs(el);
+          } catch (err) { toast(err.message, 'error'); renderJobs(el); }
+        });
+      }));
+    }
+
+    function openJobModal(initial = null) {
+      const code = initial?.jobCode || `HH-${String(Date.now()).slice(-6)}`;
+      openModal(initial ? 'Edit Service Job' : 'New Service Job', `
+        <form id="jobForm">
+          <div class="form-row">
+            <div class="field"><label>Job Code</label><input name="jobCode" value="${escapeHtml(code)}" required /></div>
+            <div class="field"><label>Status</label>
+              <select name="status">${['PENDING','IN_PROGRESS','COMPLETED','WARRANTY'].map(s => `<option value="${s}" ${initial?.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Customer Name *</label><input name="customerName" value="${escapeHtml(initial?.customerName || '')}" required /></div>
+            <div class="field"><label>Phone Number *</label><input name="customerPhone" value="${escapeHtml(initial?.customerPhone || '')}" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Appliance *</label>
+              <select name="applianceType">${APPLIANCES.map(a => `<option value="${a}" ${initial?.applianceType === a ? 'selected' : ''}>${APPLIANCE_LABELS[a]}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Brand</label><input name="brand" value="${escapeHtml(initial?.brand || '')}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Model Number</label><input name="modelNumber" value="${escapeHtml(initial?.modelNumber || '')}" /></div>
+            <div class="field"><label>Error Code</label><input name="errorCode" value="${escapeHtml(initial?.errorCode || '')}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Village / Area</label><input name="village" value="${escapeHtml(initial?.village || '')}" /></div>
+            <div class="field"><label>Address</label><input name="address" value="${escapeHtml(initial?.address || '')}" /></div>
+          </div>
+          <div class="field"><label>Problem Description</label><textarea name="problemDescription">${escapeHtml(initial?.problemDescription || '')}</textarea></div>
+          <div class="field"><label>Repair Notes</label><textarea name="repairNotes">${escapeHtml(initial?.repairNotes || '')}</textarea></div>
+          <div class="form-row">
+            <div class="field"><label>Service Charge (₹)</label><input type="number" step="any" min="0" name="serviceAmount" value="${escapeHtml(initial?.serviceAmount ?? 0)}" /></div>
+            <div class="field"><label>Parts Total (₹)</label><input type="number" step="any" min="0" name="sparePartsTotal" value="${escapeHtml(initial?.sparePartsTotal ?? 0)}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Discount (₹)</label><input type="number" step="any" min="0" name="discount" value="${escapeHtml(initial?.discount ?? 0)}" /></div>
+            <div class="field"><label>Paid Amount (₹)</label><input type="number" step="any" min="0" name="paidAmount" value="${escapeHtml(initial?.paidAmount ?? 0)}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Warranty Days</label><input type="number" min="0" name="warrantyDays" value="${escapeHtml(initial?.warrantyDays ?? 30)}" /></div>
+            <div class="field"><label>GPS Location</label>
+              <div class="flex gap-2">
+                <input name="gpsMapsUrl" id="jobGpsUrl" value="${escapeHtml(initial?.gpsMapsUrl || '')}" placeholder="Maps link" style="flex:1;" />
+                <button class="btn btn-sm" id="captureGpsBtn" type="button">📍 GPS</button>
+              </div>
+              <input type="hidden" name="gpsLat" id="jobGpsLat" value="${escapeHtml(initial?.gpsLat ?? 0)}" />
+              <input type="hidden" name="gpsLng" id="jobGpsLng" value="${escapeHtml(initial?.gpsLng ?? 0)}" />
+            </div>
+          </div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveJobBtn" type="button">${initial ? 'Update Job' : 'Save Job'}</button>
+      `, true);
+
+      document.getElementById('captureGpsBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) { toast('GPS not supported on this device', 'error'); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          document.getElementById('jobGpsLat').value = lat;
+          document.getElementById('jobGpsLng').value = lng;
+          document.getElementById('jobGpsUrl').value = `https://maps.google.com/?q=${lat},${lng}`;
+          toast('GPS location captured!', 'success');
+        }, () => toast('Unable to access GPS location', 'error'));
+      });
+
+      document.getElementById('saveJobBtn').addEventListener('click', async () => {
+        const f = document.getElementById('jobForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        const serviceAmount = Math.max(0, Number(fd.get('serviceAmount')) || 0);
+        const sparePartsTotal = Math.max(0, Number(fd.get('sparePartsTotal')) || 0);
+        const discount = Math.max(0, Number(fd.get('discount')) || 0);
+        const grandTotal = Math.max(0, serviceAmount + sparePartsTotal - discount);
+        const paidAmount = Math.max(0, Number(fd.get('paidAmount')) || 0);
+        const pendingAmount = grandTotal - paidAmount;
+        const paymentStatus = pendingAmount <= 0 && grandTotal > 0 ? 'PAID' : (paidAmount > 0 ? 'PARTIAL' : 'UNPAID');
+        const gpsLat = Number(fd.get('gpsLat')) || 0;
+        const gpsLng = Number(fd.get('gpsLng')) || 0;
+        const warrantyDays = Math.max(0, Number(fd.get('warrantyDays')) || 0);
+        const payload = cleanPayload({
+          jobCode: String(fd.get('jobCode')).trim(),
+          invoiceNumber: initial?.invoiceNumber || `INV-${String(fd.get('jobCode')).trim()}`,
+          customerName: String(fd.get('customerName')).trim(),
+          customerPhone: String(fd.get('customerPhone')).trim(),
+          normalizedPhone: normalizePhone(fd.get('customerPhone')),
+          address: String(fd.get('address') || '').trim(),
+          village: String(fd.get('village') || '').trim(),
+          applianceType: String(fd.get('applianceType')),
+          brand: String(fd.get('brand') || '').trim(),
+          modelNumber: String(fd.get('modelNumber') || '').trim(),
+          errorCode: String(fd.get('errorCode') || '').trim(),
+          problemDescription: String(fd.get('problemDescription') || '').trim(),
+          repairNotes: String(fd.get('repairNotes') || '').trim(),
+          status: String(fd.get('status')),
+          serviceAmount, sparePartsTotal, discount, grandTotal, paidAmount, pendingAmount, paymentStatus,
+          warrantyDays,
+          gpsLat, gpsLng,
+          gpsMapsUrl: String(fd.get('gpsMapsUrl') || '').trim(),
+          jobDateMillis: initial?.jobDateMillis || Date.now(),
+          ...(initial ? {} : { createdAt: serverTimestamp() }),
+          updatedAt: serverTimestamp()
+        });
+        try {
+          if (initial) {
+            await updateDoc(doc(db, 'users', state.user.uid, 'service_jobs', initial.id), payload);
+          } else {
+            await addDoc(collection(db, 'users', state.user.uid, 'service_jobs'), payload);
+          }
+          closeModal();
+          toast(initial ? 'Job updated' : 'Service job saved!', 'success');
+          await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    // ---- CUSTOMER 360 (Admin) ----
+    function buildCustomerDirectory() {
+      const map = new Map();
+      state.customers.forEach(c => {
+        const key = normalizePhone(c.phone) || c.name;
+        map.set(key, { ...c, key, jobs: [], totalSpent: 0, totalDue: 0 });
+      });
+      state.serviceJobs.forEach(j => {
+        const key = normalizePhone(j.customerPhone) || j.customerName;
+        if (!map.has(key)) {
+          map.set(key, {
+            id: null, key, name: j.customerName, phone: j.customerPhone,
+            address: j.address || '', village: j.village || '', gpsMapsUrl: j.gpsMapsUrl || '',
+            jobs: [], totalSpent: 0, totalDue: 0
+          });
+        }
+        const rec = map.get(key);
+        rec.jobs.push(j);
+        rec.totalSpent += Number(j.grandTotal) || 0;
+        rec.totalDue += Math.max(0, Number(j.pendingAmount) || 0);
+        if (!rec.gpsMapsUrl && j.gpsMapsUrl) rec.gpsMapsUrl = j.gpsMapsUrl;
+      });
+      return [...map.values()].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+
+    function renderCustomers(el) {
+      if (!state.isAdmin) { el.innerHTML = `<div class="empty-state"><h3>Admin Only</h3></div>`; return; }
+      const dir = buildCustomerDirectory();
+      const q = state.filters.customerSearch.toLowerCase().trim();
+      const filtered = dir.filter(c => !q || [c.name, c.phone, c.village, c.address].some(v => String(v || '').toLowerCase().includes(q)));
+      const selected = dir.find(c => c.key === state.filters.selectedCustomerKey) || filtered[0] || null;
+
+      el.innerHTML = `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Customer 360 (${dir.length})</h2>
+            <div class="section-sub">Unified directory linking saved customers and full service history.</div>
+          </div>
+          <button class="btn btn-primary" id="addCustomerBtn" type="button">+ Add Customer</button>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">${ICON.search}<input id="custSearch" value="${escapeHtml(state.filters.customerSearch)}" placeholder="${t('searchCustomers')}" /></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="flex" style="flex-direction:column;gap:10px;">
+            ${filtered.length === 0 ? `<div class="empty-state">No customers found.</div>` : filtered.map(c => `
+              <button class="glass-card ${selected?.key === c.key ? 'blue-glow' : ''}" data-selcust="${escapeHtml(c.key)}" type="button" style="text-align:left;width:100%;">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="pink-title">${escapeHtml(c.name)}</div>
+                  <span class="badge">${c.jobs.length} job${c.jobs.length === 1 ? '' : 's'}</span>
+                </div>
+                <div class="text-sm text-sub mt-2">📞 ${escapeHtml(c.phone)} ${c.village ? '• ' + escapeHtml(c.village) : ''}</div>
+                <div class="text-xs mt-2" style="color:${c.totalDue > 0 ? '#fca5a5' : 'var(--emerald)'};font-weight:700;">
+                  Total: ${formatINR(c.totalSpent)} • Due: ${formatINR(c.totalDue)}
+                </div>
+              </button>
+            `).join('')}
+          </div>
+          <div>
+            ${selected ? `
+              <div class="glass-card blue-glow">
+                <h3 class="pink-title" style="font-size:1.25rem;">${escapeHtml(selected.name)}</h3>
+                <div class="text-sm text-sub mt-2">📞 ${escapeHtml(selected.phone)}</div>
+                ${selected.address || selected.village ? `<div class="text-sm text-sub mt-2">📍 ${escapeHtml([selected.address, selected.village, selected.mandal, selected.district].filter(Boolean).join(', '))}</div>` : ''}
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <a class="btn btn-sm btn-primary" href="tel:${encodeURIComponent(selected.phone)}">Call</a>
+                  <a class="btn btn-sm btn-emerald" href="https://wa.me/91${encodeURIComponent(normalizePhone(selected.phone).slice(-10))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  ${isSafeHttpUrl(selected.gpsMapsUrl) ? `<a class="btn btn-sm" href="${escapeHtml(selected.gpsMapsUrl)}" target="_blank" rel="noopener noreferrer">Open Map</a>` : ''}
+                  <button class="btn btn-sm btn-warning" id="custNewJobBtn" type="button">+ New Job</button>
+                </div>
+                <div class="grid grid-2 mt-3">
+                  <div class="kpi-card"><span class="kpi-label">Lifetime Value</span><span class="kpi-value emerald" style="font-size:1.3rem;">${formatINR(selected.totalSpent)}</span></div>
+                  <div class="kpi-card"><span class="kpi-label">Balance Due</span><span class="kpi-value pink" style="font-size:1.3rem;">${formatINR(selected.totalDue)}</span></div>
+                </div>
+                <h4 class="mt-3 mb-2" style="color:var(--neon-blue-bright);">Service History</h4>
+                ${selected.jobs.length === 0 ? `<div class="text-sm text-muted">No service jobs logged yet.</div>` : selected.jobs.map(j => `
+                  <div class="glass-card mb-2" style="padding:12px;">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold" style="color:var(--yellow);">${escapeHtml(j.jobCode)}</span>
+                      <span class="badge emerald">${formatINR(j.grandTotal)}</span>
+                    </div>
+                    <div class="text-xs text-sub mt-2">${escapeHtml(APPLIANCE_LABELS[j.applianceType] || j.applianceType)} ${escapeHtml(j.brand || '')} • ${formatDate(j.jobDateMillis)}</div>
+                    <button class="btn btn-sm mt-2" data-cinv="${j.id}" type="button">WhatsApp Invoice</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="empty-state">Select a customer to view their 360° profile.</div>`}
+          </div>
+        </div>
+      `;
+      document.getElementById('custSearch').addEventListener('input', e => { state.filters.customerSearch = e.target.value; rerenderKeepingFocus(renderCustomers, el, 'custSearch'); });
+      document.getElementById('addCustomerBtn').addEventListener('click', () => openCustomerModal());
+      el.querySelectorAll('[data-selcust]').forEach(b => b.addEventListener('click', () => { state.filters.selectedCustomerKey = b.dataset.selcust; renderCustomers(el); }));
+      document.getElementById('custNewJobBtn')?.addEventListener('click', () => openJobModal({ customerName: selected.name, customerPhone: selected.phone, village: selected.village, address: selected.address }));
+      el.querySelectorAll('[data-cinv]').forEach(b => b.addEventListener('click', () => {
+        const j = state.serviceJobs.find(x => x.id === b.dataset.cinv); if (j) openInvoiceModal(j);
+      }));
+    }
+
+    function openCustomerModal() {
+      openModal('Add Customer', `
+        <form id="custForm">
+          <div class="field"><label>Customer Name *</label><input name="name" required /></div>
+          <div class="field"><label>Phone Number *</label><input name="phone" required /></div>
+          <div class="form-row">
+            <div class="field"><label>Village / City</label><input name="village" /></div>
+            <div class="field"><label>District</label><input name="district" /></div>
+          </div>
+          <div class="field"><label>Address</label><input name="address" /></div>
+          <div class="field"><label>Notes</label><textarea name="notes"></textarea></div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveCustBtn" type="button">Save Customer</button>
+      `);
+      document.getElementById('saveCustBtn').addEventListener('click', async () => {
+        const f = document.getElementById('custForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        try {
+          await addDoc(collection(db, 'users', state.user.uid, 'customers'), cleanPayload({
+            name: String(fd.get('name')).trim(),
+            phone: String(fd.get('phone')).trim(),
+            normalizedPhone: normalizePhone(fd.get('phone')),
+            village: String(fd.get('village') || '').trim(),
+            district: String(fd.get('district') || '').trim(),
+            address: String(fd.get('address') || '').trim(),
+            notes: String(fd.get('notes') || '').trim(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          closeModal(); toast('Customer saved!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    // ---- FINANCE & WHATSAPP INVOICE (Admin) ----
+    function renderFinance(el) {
+      if (!state.isAdmin) { el.innerHTML = `<div class="empty-state"><h3>Admin Only</h3></div>`; return; }
+      const revenue = state.serviceJobs.reduce((s, j) => s + (Number(j.grandTotal) || 0), 0);
+      const received = state.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const pending = state.serviceJobs.reduce((s, j) => s + Math.max(0, Number(j.pendingAmount) || 0), 0);
+      const expensesTotal = state.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+
+      el.innerHTML = `
+        <div class="grid grid-4 mb-3">
+          <div class="kpi-card"><span class="kpi-label">Total Billed</span><span class="kpi-value blue">${formatINR(revenue)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Payments Received</span><span class="kpi-value emerald">${formatINR(received)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Pending Dues</span><span class="kpi-value pink">${formatINR(pending)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Expenses</span><span class="kpi-value yellow">${formatINR(expensesTotal)}</span></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${state.financeTab === 'payments' ? 'active' : ''}" data-ftab="payments" type="button">Payments (${state.payments.length})</button>
+          <button class="tab-btn ${state.financeTab === 'expenses' ? 'active' : ''}" data-ftab="expenses" type="button">Expenses (${state.expenses.length})</button>
+          <button class="tab-btn ${state.financeTab === 'invoices' ? 'active' : ''}" data-ftab="invoices" type="button">WhatsApp Invoices (${state.serviceJobs.length})</button>
+        </div>
+
+        ${state.financeTab === 'payments' ? `
+          <div class="section-header">
+            <h2 class="section-title">Payment Ledger</h2>
+            <button class="btn btn-emerald btn-sm" id="addPayBtn" type="button">+ Record Payment</button>
+          </div>
+          ${state.payments.length === 0 ? `<div class="empty-state">No payments recorded yet.</div>` : `
+            <div class="glass-card table-wrap" style="padding:0;">
+              <table>
+                <thead><tr><th>Date</th><th>Customer</th><th>Method</th><th>Notes</th><th>Amount</th><th></th></tr></thead>
+                <tbody>
+                  ${state.payments.map(p => `
+                    <tr>
+                      <td>${formatDate(p.paymentDateMillis)}</td>
+                      <td class="font-bold">${escapeHtml(p.customerName)}</td>
+                      <td><span class="badge">${escapeHtml(p.method)}</span></td>
+                      <td class="text-sub">${escapeHtml(p.notes || '—')}</td>
+                      <td class="font-bold" style="color:var(--emerald);">${formatINR(p.amount)}</td>
+                      <td><button class="btn btn-sm btn-danger" data-delpay="${p.id}" type="button">Del</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        ` : state.financeTab === 'expenses' ? `
+          <div class="section-header">
+            <h2 class="section-title">Business Expenses</h2>
+            <button class="btn btn-warning btn-sm" id="addExpBtn" type="button">+ Add Expense</button>
+          </div>
+          ${state.expenses.length === 0 ? `<div class="empty-state">No expenses logged yet.</div>` : `
+            <div class="glass-card table-wrap" style="padding:0;">
+              <table>
+                <thead><tr><th>Date</th><th>Category</th><th>Notes</th><th>Amount</th><th></th></tr></thead>
+                <tbody>
+                  ${state.expenses.map(ex => `
+                    <tr>
+                      <td>${formatDate(ex.expenseDateMillis)}</td>
+                      <td><span class="badge yellow">${escapeHtml(ex.category)}</span></td>
+                      <td class="text-sub">${escapeHtml(ex.notes || '—')}</td>
+                      <td class="font-bold" style="color:#fca5a5;">${formatINR(ex.amount)}</td>
+                      <td><button class="btn btn-sm btn-danger" data-delexp="${ex.id}" type="button">Del</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        ` : `
+          <div class="glass-card table-wrap" style="padding:0;">
+            <table>
+              <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${state.serviceJobs.map(j => `
+                  <tr>
+                    <td class="font-bold" style="color:var(--neon-blue-bright);">${escapeHtml(j.invoiceNumber || j.jobCode)}</td>
+                    <td>${escapeHtml(j.customerName)}<br><span class="text-xs text-muted">${escapeHtml(j.customerPhone)}</span></td>
+                    <td class="font-bold" style="color:var(--emerald);">${formatINR(j.grandTotal)}</td>
+                    <td>${formatINR(j.pendingAmount)}</td>
+                    <td><span class="badge ${j.paymentStatus === 'PAID' ? 'emerald' : 'pink'}">${escapeHtml(j.paymentStatus)}</span></td>
+                    <td><button class="btn btn-sm btn-emerald" data-openinv="${j.id}" type="button">Open / Send</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      `;
+      el.querySelectorAll('[data-ftab]').forEach(b => b.addEventListener('click', () => { state.financeTab = b.dataset.ftab; renderFinance(el); }));
+      document.getElementById('addPayBtn')?.addEventListener('click', openRecordPaymentModal);
+      document.getElementById('addExpBtn')?.addEventListener('click', openAddExpenseModal);
+      el.querySelectorAll('[data-delpay]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete payment entry?')) return;
+        await deleteDoc(doc(db, 'users', state.user.uid, 'payments', b.dataset.delpay));
+        toast('Payment removed', 'success'); await loadAllData();
+      }));
+      el.querySelectorAll('[data-delexp]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete expense entry?')) return;
+        await deleteDoc(doc(db, 'users', state.user.uid, 'expenses', b.dataset.delexp));
+        toast('Expense removed', 'success'); await loadAllData();
+      }));
+      el.querySelectorAll('[data-openinv]').forEach(b => b.addEventListener('click', () => {
+        const j = state.serviceJobs.find(x => x.id === b.dataset.openinv); if (j) openInvoiceModal(j);
+      }));
+    }
+
+    function openRecordPaymentModal() {
+      openModal('Record Payment', `
+        <form id="payLedgerForm">
+          <div class="field"><label>Customer Name *</label><input name="customerName" required /></div>
+          <div class="form-row">
+            <div class="field"><label>Amount (₹) *</label><input type="number" step="any" min="1" name="amount" required /></div>
+            <div class="field"><label>Method</label>
+              <select name="method"><option value="UPI">UPI</option><option value="CASH">CASH</option><option value="BANK">BANK</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Invoice / Job Code (Optional)</label><input name="invoiceNumber" /></div>
+          <div class="field"><label>Notes</label><textarea name="notes"></textarea></div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-emerald" id="savePayBtn" type="button">Save Payment</button>
+      `);
+      document.getElementById('savePayBtn').addEventListener('click', async () => {
+        const f = document.getElementById('payLedgerForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        try {
+          await addDoc(collection(db, 'users', state.user.uid, 'payments'), cleanPayload({
+            customerName: String(fd.get('customerName')).trim(),
+            amount: Number(fd.get('amount')),
+            method: String(fd.get('method')),
+            invoiceNumber: String(fd.get('invoiceNumber') || '').trim(),
+            notes: String(fd.get('notes') || '').trim(),
+            paymentDateMillis: Date.now(),
+            createdAt: serverTimestamp()
+          }));
+          closeModal(); toast('Payment recorded!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    function openAddExpenseModal() {
+      openModal('Add Expense', `
+        <form id="expForm">
+          <div class="form-row">
+            <div class="field"><label>Category</label>
+              <select name="category">${['PETROL','TRAVEL','TOOLS','PARTS_PURCHASE','FOOD','OTHER'].map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Amount (₹) *</label><input type="number" step="any" min="1" name="amount" required /></div>
+          </div>
+          <div class="field"><label>Notes</label><textarea name="notes"></textarea></div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-warning" id="saveExpBtn" type="button">Save Expense</button>
+      `);
+      document.getElementById('saveExpBtn').addEventListener('click', async () => {
+        const f = document.getElementById('expForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        try {
+          await addDoc(collection(db, 'users', state.user.uid, 'expenses'), cleanPayload({
+            category: String(fd.get('category')),
+            amount: Number(fd.get('amount')),
+            notes: String(fd.get('notes') || '').trim(),
+            expenseDateMillis: Date.now(),
+            inventoryPurchase: String(fd.get('category')) === 'PARTS_PURCHASE',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          closeModal(); toast('Expense saved!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    function openInvoiceModal(job) {
+      const invText = [
+        `*${state.paymentConfig.payeeName || 'HAPPY HOMES'} — Service Invoice*`,
+        `Invoice: ${job.invoiceNumber || job.jobCode}`,
+        `Date: ${formatDate(job.jobDateMillis)}`,
+        `Customer: ${job.customerName} (${job.customerPhone})`,
+        `Appliance: ${APPLIANCE_LABELS[job.applianceType] || job.applianceType} ${job.brand || ''} ${job.modelNumber || ''}`,
+        job.problemDescription ? `Problem: ${job.problemDescription}` : '',
+        `Service Charge: ${formatINR(job.serviceAmount)}`,
+        `Spare Parts: ${formatINR(job.sparePartsTotal)}`,
+        Number(job.discount) > 0 ? `Discount: -${formatINR(job.discount)}` : '',
+        `*Grand Total: ${formatINR(job.grandTotal)}*`,
+        `Paid: ${formatINR(job.paidAmount)} | Balance Due: ${formatINR(job.pendingAmount)}`,
+        job.warrantyDays ? `Warranty: ${job.warrantyDays} Days` : '',
+        `UPI ID: ${state.paymentConfig.upiId}`,
+        `Thank you for choosing HAPPY HOME!`
+      ].filter(Boolean).join('\n');
+      const waPhone = normalizePhone(job.customerPhone).slice(-10);
+
+      openModal(`Invoice • ${job.invoiceNumber || job.jobCode}`, `
+        <div class="invoice-paper">
+          <div class="flex flex-wrap justify-between gap-2 mb-3" style="border-bottom:1px solid rgba(56,189,248,0.28);padding-bottom:12px;">
+            <div>
+              <h2 style="margin:0;color:#38bdf8;">HAPPY HOME</h2>
+              <div class="text-xs text-sub">Appliance Service &amp; Spare Parts</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="font-bold">${escapeHtml(job.invoiceNumber || job.jobCode)}</div>
+              <div class="text-xs text-sub">${formatDate(job.jobDateMillis)}</div>
+            </div>
+          </div>
+          <div class="text-sm mb-3">
+            <strong>Customer:</strong> ${escapeHtml(job.customerName)} (${escapeHtml(job.customerPhone)})<br>
+            <strong>Appliance:</strong> ${escapeHtml(APPLIANCE_LABELS[job.applianceType] || job.applianceType)} ${escapeHtml(job.brand || '')} ${escapeHtml(job.modelNumber || '')}
+            ${job.problemDescription ? `<br><strong>Problem:</strong> ${escapeHtml(job.problemDescription)}` : ''}
+          </div>
+          <table style="min-width:100%;">
+            <tbody>
+              <tr><td>Service Charge</td><td style="text-align:right;">${formatINR(job.serviceAmount)}</td></tr>
+              <tr><td>Spare Parts</td><td style="text-align:right;">${formatINR(job.sparePartsTotal)}</td></tr>
+              ${Number(job.discount) > 0 ? `<tr><td>Discount</td><td style="text-align:right;">-${formatINR(job.discount)}</td></tr>` : ''}
+              <tr><td><strong>Grand Total</strong></td><td style="text-align:right;color:#34d399;"><strong>${formatINR(job.grandTotal)}</strong></td></tr>
+              <tr><td>Paid / Balance Due</td><td style="text-align:right;">${formatINR(job.paidAmount)} / ${formatINR(job.pendingAmount)}</td></tr>
+            </tbody>
+          </table>
+          <div class="text-xs text-sub mt-3">UPI: ${escapeHtml(state.paymentConfig.upiId)} • Warranty: ${Number(job.warrantyDays) || 0} Days</div>
+        </div>
+      `, `
+        <button class="btn btn-sm" id="copyInvBtn" type="button">Copy Text</button>
+        <button class="btn btn-sm btn-primary" id="printInvBtn" type="button">Print / PDF</button>
+        <a class="btn btn-sm btn-emerald" href="https://wa.me/91${encodeURIComponent(waPhone)}?text=${encodeURIComponent(invText)}" target="_blank" rel="noopener noreferrer">Send WhatsApp</a>
+        <button class="btn btn-sm btn-ghost" data-close-modal type="button">Close</button>
+      `, true);
+
+      document.getElementById('copyInvBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(invText).then(() => toast('Invoice copied!', 'success'));
+      });
+      document.getElementById('printInvBtn').addEventListener('click', () => window.print());
+    }
+
+    // ---- SPARE PARTS INVENTORY (MRP ONLY + 4s Silent Hold) ----
+    function renderParts(el) {
+      const q = state.filters.partSearch.toLowerCase().trim();
+      const ap = state.filters.partAppliance;
+      const list = state.spareParts.filter(p => {
+        if (ap !== 'ALL' && p.applianceType !== ap) return false;
+        if (!q) return true;
+        return [p.name, p.brand, p.modelNumber, p.partCode, p.specifications]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+      const myPending = !state.isAdmin ? state.partSuggestions.filter(s => s.submittedByUid === state.user.uid && s.status === 'pending') : [];
+
+      el.innerHTML = `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Spare Parts Inventory (${list.length})</h2>
+            <div class="section-sub">Bright yellow catalog • Official MRP reference only.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-pink btn-sm" id="sugPartBtn" type="button">+ ${t('suggestPart')}</button>
+            ${state.isAdmin ? `<button class="btn btn-warning btn-sm" id="addPartBtn" type="button">+ ${t('addPart')}</button>` : ''}
+          </div>
+        </div>
+        ${myPending.length > 0 ? `<div class="alert-banner"><div><strong>${myPending.length} submission(s) pending Admin approval.</strong><div class="text-xs text-sub">They will appear publicly once approved by Admin.</div></div></div>` : ''}
+        <div class="toolbar">
+          <div class="search-box">${ICON.search}<input id="partSearch" value="${escapeHtml(state.filters.partSearch)}" placeholder="${t('searchParts')}" /></div>
+        </div>
+        <div class="chip-bar">
+          <button class="chip ${ap === 'ALL' ? 'active' : ''}" data-pap="ALL" type="button">All</button>
+          ${APPLIANCES.map(a => `<button class="chip ${ap === a ? 'active' : ''}" data-pap="${a}" type="button">${APPLIANCE_LABELS[a]}</button>`).join('')}
+        </div>
+
+        ${list.length === 0 ? `<div class="empty-state"><h3>No spare parts found</h3><p>Try another filter or suggest a spare part to the community.</p></div>` : `
+          <div class="grid grid-auto">
+            ${list.map(p => `
+              <article class="glass-card" id="part-card-${p.id}">
+                ${isSafeImageSrc(p.photoPath) ? `<img class="thumb mb-2" src="${escapeHtml(p.photoPath)}" data-zoom="${escapeHtml(p.photoPath)}" alt="${escapeHtml(p.name)}" />` : ''}
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="badge">${escapeHtml(APPLIANCE_LABELS[p.applianceType] || p.applianceType)}</span>
+                  <span class="badge ${(Number(p.quantity) || 0) <= (Number(p.lowStockThreshold) || 2) ? 'red' : 'emerald'}">Stock: ${Number(p.quantity) || 0}</span>
+                </div>
+                <h3 class="part-title">${escapeHtml(p.name)}</h3>
+                <div class="text-sm text-sub mt-2">${escapeHtml([p.brand, p.modelNumber, p.partCode].filter(Boolean).join(' • ') || 'Universal Spare Part')}</div>
+                ${p.specifications ? `<p class="text-xs text-sub mt-2" style="margin-bottom:8px;">${escapeHtml(p.specifications)}</p>` : ''}
+                <div class="flex items-center justify-between gap-2 mt-3" style="padding-top:10px;border-top:1px solid rgba(56,189,248,0.14);">
+                  <span class="mrp-hold price-emerald" data-mrp-hold="${p.id}" title="MRP">MRP: ${formatINR(p.mrp)}</span>
+                  ${state.isAdmin ? `
+                    <div class="flex gap-2">
+                      <button class="btn btn-sm" data-pqty="${p.id}" data-delta="-1" type="button">− Out</button>
+                      <button class="btn btn-sm btn-emerald" data-pqty="${p.id}" data-delta="1" type="button">+ In</button>
+                    </div>
+                  ` : ''}
+                </div>
+                ${state.isAdmin ? `
+                  <div class="flex gap-2 mt-3">
+                    <button class="btn btn-sm" style="flex:1;" data-pedit="${p.id}" type="button">Edit</button>
+                    <button class="btn btn-sm btn-danger" data-pdel="${p.id}" type="button">Delete</button>
+                  </div>
+                ` : ''}
+              </article>
+            `).join('')}
+          </div>
+        `}
+      `;
+      document.getElementById('partSearch').addEventListener('input', e => { state.filters.partSearch = e.target.value; rerenderKeepingFocus(renderParts, el, 'partSearch'); });
+      document.getElementById('sugPartBtn').addEventListener('click', openSuggestPartModal);
+      document.getElementById('addPartBtn')?.addEventListener('click', () => openPartModal());
+      el.querySelectorAll('[data-pap]').forEach(b => b.addEventListener('click', () => { state.filters.partAppliance = b.dataset.pap; renderParts(el); }));
+
+      // Strict silent 4-second press-and-hold on MRP (Admin ONLY, zero visual hint/progress)
+      if (state.isAdmin) {
+        el.querySelectorAll('[data-mrp-hold]').forEach(span => {
+          let timer = null;
+          const start = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              const part = state.spareParts.find(x => x.id === span.dataset.mrpHold);
+              if (part) openMrpEditModal(part);
+            }, SILENT_MRP_HOLD_MS);
+          };
+          const cancel = () => { clearTimeout(timer); timer = null; };
+          span.addEventListener('pointerdown', start);
+          span.addEventListener('pointerup', cancel);
+          span.addEventListener('pointerleave', cancel);
+          span.addEventListener('pointercancel', cancel);
+        });
+
+        el.querySelectorAll('[data-pqty]').forEach(b => b.addEventListener('click', async () => {
+          const part = state.spareParts.find(x => x.id === b.dataset.pqty);
+          if (!part) return;
+          const delta = Number(b.dataset.delta);
+          const next = Math.max(0, (Number(part.quantity) || 0) + delta);
+          await updateDoc(doc(db, 'spareParts', part.id), { quantity: next, updatedAt: serverTimestamp() });
+          part.quantity = next;
+          renderParts(el);
+        }));
+
+        el.querySelectorAll('[data-pedit]').forEach(b => b.addEventListener('click', () => {
+          const part = state.spareParts.find(x => x.id === b.dataset.pedit); if (part) openPartModal(part);
+        }));
+
+        el.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.pdel;
+          const card = document.getElementById(`part-card-${id}`);
+          if (!confirm('Delete this spare part?')) return;
+          dissolveElement(card, async () => {
+            try {
+              await deleteDoc(doc(db, 'spareParts', id));
+              state.spareParts = state.spareParts.filter(x => x.id !== id);
+              toast('Spare part dissolved & deleted', 'success');
+              renderParts(el);
+            } catch (err) { toast(err.message, 'error'); renderParts(el); }
+          });
+        }));
+      }
+    }
+
+    function openMrpEditModal(part) {
+      openModal('Update MRP', `
+        <div class="text-sm text-sub mb-3">Part: <strong style="color:var(--yellow);">${escapeHtml(part.name)}</strong><br>Current MRP: <strong style="color:var(--emerald);">${formatINR(part.mrp)}</strong></div>
+        <div class="field"><label>New MRP (₹)</label><input id="newMrpInput" type="number" step="any" min="0" value="${escapeHtml(part.mrp)}" /></div>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-emerald" id="saveMrpBtn" type="button">Save MRP</button>
+      `);
+      document.getElementById('saveMrpBtn').addEventListener('click', async () => {
+        const newMrp = Math.max(0, Number(document.getElementById('newMrpInput').value) || 0);
+        try {
+          await updateDoc(doc(db, 'spareParts', part.id), { mrp: newMrp, updatedAt: serverTimestamp() });
+          await addDoc(collection(db, 'users', state.user.uid, 'mrp_audit_history'), {
+            partId: part.id,
+            partName: part.name,
+            oldMrp: Number(part.mrp) || 0,
+            newMrp,
+            changedByUid: state.user.uid,
+            changedByEmail: state.user.email || '',
+            changedAt: serverTimestamp()
+          });
+          closeModal(); toast('MRP updated & audited', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    function openPartModal(initial = null) {
+      openModal(initial ? 'Edit Spare Part' : 'Add Spare Part (MRP Only)', `
+        <form id="partForm">
+          <div class="field"><label>Part Name *</label><input name="name" value="${escapeHtml(initial?.name || '')}" required /></div>
+          <div class="form-row">
+            <div class="field"><label>Appliance *</label>
+              <select name="applianceType">${APPLIANCES.map(a => `<option value="${a}" ${initial?.applianceType === a ? 'selected' : ''}>${APPLIANCE_LABELS[a]}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Brand</label><input name="brand" value="${escapeHtml(initial?.brand || '')}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Model Number</label><input name="modelNumber" value="${escapeHtml(initial?.modelNumber || '')}" /></div>
+            <div class="field"><label>Part Code</label><input name="partCode" value="${escapeHtml(initial?.partCode || '')}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>MRP (₹) *</label><input type="number" step="any" min="0" name="mrp" value="${escapeHtml(initial?.mrp ?? 0)}" required /></div>
+            <div class="field"><label>Stock Quantity *</label><input type="number" min="0" name="quantity" value="${escapeHtml(initial?.quantity ?? 1)}" required /></div>
+          </div>
+          <div class="field"><label>Specifications / Notes</label><textarea name="specifications">${escapeHtml(initial?.specifications || '')}</textarea></div>
+          <div class="field"><label>Photo URL (optional)</label><input name="photoPath" value="${escapeHtml(initial?.photoPath || '')}" placeholder="https://…" /></div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-warning" id="savePartBtn" type="button">${initial ? 'Update Part' : 'Publish Part'}</button>
+      `);
+      document.getElementById('savePartBtn').addEventListener('click', async () => {
+        const f = document.getElementById('partForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        const model = String(fd.get('modelNumber') || '').trim();
+        const payload = cleanPayload({
+          name: String(fd.get('name')).trim(),
+          applianceType: String(fd.get('applianceType')),
+          brand: String(fd.get('brand') || '').trim(),
+          modelNumber: model,
+          normalizedModel: model.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          partCode: String(fd.get('partCode') || '').trim(),
+          mrp: Math.max(0, Number(fd.get('mrp')) || 0),
+          quantity: Math.max(0, Math.round(Number(fd.get('quantity')) || 0)),
+          lowStockThreshold: initial?.lowStockThreshold ?? 2,
+          specifications: String(fd.get('specifications') || '').trim(),
+          photoPath: String(fd.get('photoPath') || '').trim(),
+          ...(initial ? {} : { createdAt: serverTimestamp() }),
+          updatedAt: serverTimestamp()
+        });
+        try {
+          if (initial) await updateDoc(doc(db, 'spareParts', initial.id), payload);
+          else await addDoc(collection(db, 'spareParts'), payload);
+          closeModal(); toast('Spare part saved!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    function openSuggestPartModal() {
+      let photoBase64 = '';
+      openModal(t('suggestPart'), `
+        <form id="sugPartForm">
+          <div class="field"><label>Part Name *</label><input name="partName" required /></div>
+          <div class="form-row">
+            <div class="field"><label>Appliance *</label>
+              <select name="applianceType">${APPLIANCES.map(a => `<option value="${a}">${APPLIANCE_LABELS[a]}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Brand</label><input name="brand" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Model Number</label><input name="modelNumber" /></div>
+            <div class="field"><label>MRP (₹) *</label><input type="number" step="any" min="0" name="mrp" required /></div>
+          </div>
+          <div class="field"><label>Problem / Solution Notes</label><textarea name="problemNotes" placeholder="Describe error code, symptom, or fix…"></textarea></div>
+          <div class="field">
+            <label>Photo (Optional, compressed)</label>
+            <input type="file" accept="image/*" id="sugPartFile" />
+            <img id="sugPartPreview" class="thumb hidden mt-2" alt="Preview" />
+          </div>
+        </form>
+        <div class="text-xs text-sub">Submissions stay in the Admin Approval Inbox and are published after verification.</div>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-pink" id="submitSugPartBtn" type="button">Submit for Approval</button>
+      `);
+      document.getElementById('sugPartFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          photoBase64 = await compressImageFile(file, 820, 0.7, 185000);
+          const pv = document.getElementById('sugPartPreview');
+          pv.src = photoBase64; pv.classList.remove('hidden');
+        } catch (err) { toast(err.message, 'error'); }
+      });
+      document.getElementById('submitSugPartBtn').addEventListener('click', async () => {
+        const f = document.getElementById('sugPartForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        try {
+          await addDoc(collection(db, 'partSuggestions'), cleanPayload({
+            partName: String(fd.get('partName')).trim(),
+            applianceType: String(fd.get('applianceType')),
+            brand: String(fd.get('brand') || '').trim(),
+            modelNumber: String(fd.get('modelNumber') || '').trim(),
+            mrp: Math.max(0, Number(fd.get('mrp')) || 0),
+            problemNotes: String(fd.get('problemNotes') || '').trim(),
+            photoBase64,
+            submittedByUid: state.user.uid,
+            submittedByName: state.user.displayName || 'Technician',
+            submittedByEmail: state.user.email || '',
+            status: 'pending',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          closeModal(); toast('Submitted for Admin approval!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    // ---- MARKETPLACE (BUY & SELL) + CONTACT LOCK ----
+    function renderMarketplace(el) {
+      const q = state.filters.marketSearch.toLowerCase().trim();
+      const mt = state.filters.marketType;
+      const ap = state.filters.marketAppliance;
+      const list = state.marketplaceListings.filter(m => {
+        if (!state.isAdmin && m.status !== 'approved' && m.sellerUid !== state.user.uid) return false;
+        if (mt !== 'ALL' && m.listingType !== mt) return false;
+        if (ap !== 'ALL' && m.applianceType !== ap) return false;
+        if (!q) return true;
+        return [m.title, m.brand, m.modelNumber, m.cityArea, m.description].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      el.innerHTML = `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Marketplace (Buy &amp; Sell)</h2>
+            <div class="section-sub">Community spare parts trading with protected seller contacts.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${!hasActivePro() ? `<button class="btn btn-warning btn-sm" id="mktProBtn" type="button">★ Pro ${formatINR(MONTHLY_PRO_PRICE)}/mo</button>` : ''}
+            <button class="btn btn-pink btn-sm" id="postListingBtn" type="button">+ ${t('postListing')}</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">${ICON.search}<input id="marketSearch" value="${escapeHtml(state.filters.marketSearch)}" placeholder="${t('searchMarket')}" /></div>
+        </div>
+        <div class="chip-bar">
+          ${['ALL','SELL','BUY'].map(x => `<button class="chip ${mt === x ? 'active' : ''}" data-mt="${x}" type="button">${x}</button>`).join('')}
+          ${['ALL', ...APPLIANCES].map(x => `<button class="chip ${ap === x ? 'active' : ''}" data-map="${x}" type="button">${x === 'ALL' ? 'All Appliances' : APPLIANCE_LABELS[x]}</button>`).join('')}
+        </div>
+        ${list.length === 0 ? `<div class="empty-state"><h3>No listings yet</h3><p>Be the first technician to post a spare part to buy or sell.</p></div>` : `
+          <div class="grid grid-auto">
+            ${list.map(m => {
+              const unlocked = canViewContact(m);
+              const contact = state.revealedContacts[m.id];
+              return `
+                <article class="glass-card ${m.listingType === 'SELL' ? '' : 'pink-border'}">
+                  ${isSafeImageSrc(m.photoBase64) ? `<img class="thumb mb-2" src="${escapeHtml(m.photoBase64)}" data-zoom="${escapeHtml(m.photoBase64)}" alt="${escapeHtml(m.title)}" />` : `<div class="thumb-placeholder mb-2">No Photo</div>`}
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex gap-2">
+                      <span class="badge ${m.listingType === 'SELL' ? 'emerald' : 'pink'}">${escapeHtml(m.listingType)}</span>
+                      <span class="badge yellow">${escapeHtml(m.condition)}</span>
+                    </div>
+                    ${m.status !== 'approved' ? `<span class="badge purple">${escapeHtml(m.status)}</span>` : ''}
+                  </div>
+                  <h3 class="part-title">${escapeHtml(m.title)}</h3>
+                  <div class="text-sm text-sub mt-2">${escapeHtml([APPLIANCE_LABELS[m.applianceType] || m.applianceType, m.brand, m.modelNumber].filter(Boolean).join(' • '))}</div>
+                  <div class="text-xs text-sub mt-2">📍 ${escapeHtml(m.cityArea)} • By ${escapeHtml(m.sellerName || 'Technician')}</div>
+                  ${m.description ? `<p class="text-xs text-sub mt-2" style="margin-bottom:8px;">${escapeHtml(m.description)}</p>` : ''}
+                  <div class="price-emerald mt-2">${formatINR(m.price)}</div>
+                  <div class="mt-3" style="padding-top:10px;border-top:1px solid rgba(56,189,248,0.14);">
+                    ${unlocked ? (contact ? `
+                      <div class="flex flex-wrap gap-2">
+                        <a class="btn btn-sm btn-primary" style="flex:1;" href="tel:${encodeURIComponent(contact.phone)}">📞 ${escapeHtml(contact.phone)}</a>
+                        <a class="btn btn-sm btn-emerald" href="https://wa.me/91${encodeURIComponent(normalizePhone(contact.whatsapp || contact.phone).slice(-10))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                      </div>
+                    ` : `<button class="btn btn-sm btn-emerald" style="width:100%;" data-reveal="${m.id}" type="button">Reveal Unlocked Contact</button>`) : `
+                      <button class="btn btn-sm btn-pink" style="width:100%;" data-unlock="${m.id}" type="button">🔒 ${t('unlockContact')} (${formatINR(SINGLE_UNLOCK_PRICE)})</button>
+                    `}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+      document.getElementById('marketSearch').addEventListener('input', e => { state.filters.marketSearch = e.target.value; rerenderKeepingFocus(renderMarketplace, el, 'marketSearch'); });
+      document.getElementById('postListingBtn').addEventListener('click', openPostListingModal);
+      document.getElementById('mktProBtn')?.addEventListener('click', () => openPaymentModal('MONTHLY_PRO', MONTHLY_PRO_PRICE, null));
+      el.querySelectorAll('[data-mt]').forEach(b => b.addEventListener('click', () => { state.filters.marketType = b.dataset.mt; renderMarketplace(el); }));
+      el.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => { state.filters.marketAppliance = b.dataset.map; renderMarketplace(el); }));
+      el.querySelectorAll('[data-unlock]').forEach(b => b.addEventListener('click', () => {
+        const listing = state.marketplaceListings.find(x => x.id === b.dataset.unlock);
+        openPaywallChoiceModal(listing);
+      }));
+      el.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', async () => {
+        const id = b.dataset.reveal;
+        try {
+          const snap = await getDoc(doc(db, 'marketplaceContacts', id));
+          if (snap.exists()) {
+            state.revealedContacts[id] = snap.data();
+            renderMarketplace(el);
+          } else {
+            toast('Contact record not available for this listing.', 'error');
+          }
+        } catch (err) { toast('Access locked or pending verification.', 'error'); }
+      }));
+    }
+
+    function openPostListingModal() {
+      let photoBase64 = '';
+      openModal(t('postListing'), `
+        <form id="mktForm">
+          <div class="field"><label>Listing Title *</label><input name="title" required placeholder="e.g., LG Dual Inverter PCB" /></div>
+          <div class="form-row">
+            <div class="field"><label>Type</label>
+              <select name="listingType"><option value="SELL">SELL</option><option value="BUY">BUY</option></select>
+            </div>
+            <div class="field"><label>Condition</label>
+              <select name="condition"><option value="USED">USED</option><option value="NEW">NEW</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Appliance</label>
+              <select name="applianceType">${APPLIANCES.map(a => `<option value="${a}">${APPLIANCE_LABELS[a]}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Price (₹) *</label><input type="number" step="any" min="0" name="price" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Brand</label><input name="brand" /></div>
+            <div class="field"><label>Model Number</label><input name="modelNumber" /></div>
+          </div>
+          <div class="field"><label>City / Area *</label><input name="cityArea" required placeholder="e.g., Hyderabad, Kukatpally" /></div>
+          <div class="form-row">
+            <div class="field"><label>Seller Phone (Locked) *</label><input name="phone" required placeholder="10-digit phone" /></div>
+            <div class="field"><label>WhatsApp (Optional)</label><input name="whatsapp" placeholder="Same as phone if blank" /></div>
+          </div>
+          <div class="field"><label>Description</label><textarea name="description"></textarea></div>
+          <div class="field">
+            <label>Photo (Optional, compressed)</label>
+            <input type="file" accept="image/*" id="mktFile" />
+            <img id="mktPreview" class="thumb hidden mt-2" alt="Preview" />
+          </div>
+        </form>
+        <div class="text-xs text-sub">Your phone number is stored securely in <code>marketplaceContacts</code> and hidden from Free users.</div>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-pink" id="saveMktBtn" type="button">Submit Listing</button>
+      `, true);
+      document.getElementById('mktFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        try {
+          photoBase64 = await compressImageFile(file, 820, 0.7, 185000);
+          const pv = document.getElementById('mktPreview');
+          pv.src = photoBase64; pv.classList.remove('hidden');
+        } catch (err) { toast(err.message, 'error'); }
+      });
+      document.getElementById('saveMktBtn').addEventListener('click', async () => {
+        const f = document.getElementById('mktForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        const phone = String(fd.get('phone')).trim();
+        if (phone.length < 6) { toast('Enter a valid phone number', 'error'); return; }
+        try {
+          const listingRef = doc(collection(db, 'marketplaceListings'));
+          await setDoc(listingRef, cleanPayload({
+            title: String(fd.get('title')).trim(),
+            listingType: String(fd.get('listingType')),
+            applianceType: String(fd.get('applianceType')),
+            condition: String(fd.get('condition')),
+            price: Math.max(0, Number(fd.get('price')) || 0),
+            cityArea: String(fd.get('cityArea')).trim(),
+            brand: String(fd.get('brand') || '').trim(),
+            modelNumber: String(fd.get('modelNumber') || '').trim(),
+            description: String(fd.get('description') || '').trim(),
+            photoBase64,
+            sellerUid: state.user.uid,
+            sellerName: state.user.displayName || 'Technician',
+            sellerEmail: state.user.email || '',
+            status: state.isAdmin ? 'approved' : 'pending',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          await setDoc(doc(db, 'marketplaceContacts', listingRef.id), cleanPayload({
+            listingId: listingRef.id,
+            sellerUid: state.user.uid,
+            phone,
+            whatsapp: String(fd.get('whatsapp') || phone).trim(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          closeModal();
+          toast(state.isAdmin ? 'Listing published!' : 'Listing submitted for Admin approval!', 'success');
+          await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    // ---- PAYWALL & MANUAL UPI QR PAYMENT PROOF MODAL ----
+    function openPaywallChoiceModal(listing) {
+      openModal('Unlock Seller Contact', `
+        <p class="text-sm text-sub" style="margin-top:0;">Choose a plan to reveal the seller's verified Phone &amp; WhatsApp number for <strong style="color:var(--yellow);">${escapeHtml(listing?.title || 'this listing')}</strong>:</p>
+        <div class="grid grid-2">
+          <div class="glass-card" style="text-align:center;">
+            <span class="badge">Single Unlock</span>
+            <div class="kpi-value emerald mt-2">${formatINR(SINGLE_UNLOCK_PRICE)}</div>
+            <div class="text-xs text-sub mt-2 mb-3">Unlocks this seller's contact permanently.</div>
+            <button class="btn btn-primary" style="width:100%;" id="chooseSingleBtn" type="button">Pay ${formatINR(SINGLE_UNLOCK_PRICE)}</button>
+          </div>
+          <div class="glass-card pink-border" style="text-align:center;">
+            <span class="badge pink">Monthly Pro</span>
+            <div class="kpi-value yellow mt-2">${formatINR(MONTHLY_PRO_PRICE)}<span class="text-sm">/mo</span></div>
+            <div class="text-xs text-sub mt-2 mb-3">Unlimited contact unlocks &amp; Buy/Sell access for 30 days.</div>
+            <button class="btn btn-pink" style="width:100%;" id="chooseProBtn" type="button">Go Pro ${formatINR(MONTHLY_PRO_PRICE)}</button>
+          </div>
+        </div>
+      `, `<button class="btn btn-ghost" data-close-modal type="button">Cancel</button>`);
+      document.getElementById('chooseSingleBtn').addEventListener('click', () => openPaymentModal('SINGLE_CONTACT', SINGLE_UNLOCK_PRICE, listing));
+      document.getElementById('chooseProBtn').addEventListener('click', () => openPaymentModal('MONTHLY_PRO', MONTHLY_PRO_PRICE, null));
+    }
+
+    function openPaymentModal(planType, amount, listing) {
+      const cfg = state.paymentConfig;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.payeeName)}&am=${amount}&cu=INR`;
+      let screenshotBase64 = '';
+      openModal(`Pay ${formatINR(amount)} • ${planType === 'MONTHLY_PRO' ? 'Monthly Pro' : 'Single Contact Unlock'}`, `
+        <div style="text-align:center;">
+          ${isSafeImageSrc(cfg.qrImageBase64) ? `
+            <div class="qr-box"><img src="${escapeHtml(cfg.qrImageBase64)}" data-zoom="${escapeHtml(cfg.qrImageBase64)}" alt="PhonePe / Slice UPI QR Code" /></div>
+          ` : `<div class="thumb-placeholder mb-2">Admin has not uploaded a QR code yet — pay via UPI ID below.</div>`}
+          <div class="glass-card mb-3" style="padding:12px;">
+            <div class="text-xs text-sub">UPI ID (${escapeHtml(cfg.payeeName)})</div>
+            <div class="flex items-center justify-center gap-2 mt-2">
+              <strong style="color:var(--neon-blue-bright);font-size:1rem;">${escapeHtml(cfg.upiId)}</strong>
+              <button class="btn btn-sm" id="copyUpiBtn" type="button">Copy</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 mt-3">
+              <a class="btn btn-sm btn-emerald" href="${escapeHtml(upiUrl)}">Pay via UPI App</a>
+              ${isSafeImageSrc(cfg.qrImageBase64) ? `<a class="btn btn-sm" href="${escapeHtml(cfg.qrImageBase64)}" download="HAPPY-HOME-UPI-QR.jpg">Download QR</a>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Upload Payment Screenshot (Recommended)</label>
+          <input type="file" accept="image/*" id="payProofFile" />
+          <img id="payProofPreview" class="thumb hidden mt-2" alt="Payment screenshot preview" />
+        </div>
+        <div class="field">
+          <label>UTR / Transaction ID (12 digits, optional if screenshot uploaded)</label>
+          <input id="payUtrInput" placeholder="Enter 12-digit UTR / Transaction ID" maxlength="60" />
+        </div>
+        <div class="text-xs text-sub">After you submit, the Admin will verify your screenshot/UTR and unlock your access.</div>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-pink" id="submitPayProofBtn" type="button">Submit Payment Proof</button>
+      `);
+      document.getElementById('copyUpiBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(cfg.upiId).then(() => toast('UPI ID copied!', 'success'));
+      });
+      document.getElementById('payProofFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        try {
+          screenshotBase64 = await compressImageFile(file, 960, 0.72, 360000);
+          const pv = document.getElementById('payProofPreview');
+          pv.src = screenshotBase64; pv.classList.remove('hidden');
+        } catch (err) { toast(err.message, 'error'); }
+      });
+      document.getElementById('submitPayProofBtn').addEventListener('click', async () => {
+        const utrNumber = document.getElementById('payUtrInput').value.trim();
+        if (!screenshotBase64 && utrNumber.length < 6) {
+          toast('Upload a payment screenshot or enter a valid UTR (6+ chars).', 'error'); return;
+        }
+        try {
+          await addDoc(collection(db, 'paymentRequests'), cleanPayload({
+            userId: state.user.uid,
+            userEmail: state.user.email || '',
+            userName: state.user.displayName || 'Technician',
+            planType,
+            amount,
+            listingId: planType === 'SINGLE_CONTACT' ? (listing?.id || '') : undefined,
+            listingTitle: planType === 'SINGLE_CONTACT' ? (listing?.title || '') : undefined,
+            utrNumber,
+            screenshotBase64,
+            status: 'pending',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          closeModal(); toast('Payment proof submitted for Admin verification!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    // ---- VIDEOS LIBRARY & IN-APP PLAYER + CREATOR CREDITS ----
+    function renderCreatorCreditBar(v) {
+      const name = (v.creatorName || '').trim();
+      const yt = (v.creatorYoutube || '').trim();
+      const ig = (v.creatorInstagram || '').trim();
+      if (!name && !yt && !ig) return '';
+      const ytUrl = normalizeSocialUrl(yt, 'yt');
+      const igUrl = normalizeSocialUrl(ig, 'ig');
+      return `
+        <div class="credit-bar mt-2">
+          <span style="color:var(--text-muted);font-weight:700;">Shared by:</span>
+          ${name ? `<strong style="color:var(--text-primary);">${escapeHtml(name)}</strong>` : ''}
+          ${yt ? `<a class="credit-pill yt" href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(yt.replace(/^https?:\/\/(www\.)?/, '').slice(0, 26))}</a>` : ''}
+          ${ig ? `<a class="credit-pill ig" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">◎ ${escapeHtml(ig.startsWith('http') ? 'Instagram' : ig)}</a>` : ''}
+        </div>
+      `;
+    }
+
+    function renderVideos(el) {
+      const q = state.filters.videoSearch.toLowerCase().trim();
+      const ap = state.filters.videoAppliance;
+      const list = state.videos.filter(v => {
+        if (ap !== 'ALL' && v.applianceType !== ap) return false;
+        if (!q) return true;
+        return [v.title, v.brand, v.modelNumber, v.errorCode, v.sparePartName, v.creatorName, v.creatorYoutube, v.creatorInstagram]
+          .some(x => String(x || '').toLowerCase().includes(q));
+      });
+      el.innerHTML = `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Repair Videos (${list.length})</h2>
+            <div class="section-sub">In-app tutorials with creator credits, likes &amp; technician comments.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-pink btn-sm" id="sugVideoBtn" type="button">+ ${t('suggestVideo')}</button>
+            ${state.isAdmin ? `<button class="btn btn-primary btn-sm" id="addVideoBtn" type="button">+ ${t('addVideo')}</button>` : ''}
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">${ICON.search}<input id="vidSearch" value="${escapeHtml(state.filters.videoSearch)}" placeholder="${t('searchVideos')}" /></div>
+        </div>
+        <div class="chip-bar">
+          <button class="chip ${ap === 'ALL' ? 'active' : ''}" data-vap="ALL" type="button">All</button>
+          ${APPLIANCES.map(a => `<button class="chip ${ap === a ? 'active' : ''}" data-vap="${a}" type="button">${APPLIANCE_LABELS[a]}</button>`).join('')}
+        </div>
+        ${list.length === 0 ? `<div class="empty-state"><h3>No videos yet</h3><p>Suggest a helpful repair video and earn public creator credit!</p></div>` : `
+          <div class="grid grid-auto">
+            ${list.map(v => {
+              const ytId = v.externalVideoId || extractYoutubeId(v.originalUrl);
+              const thumb = isSafeImageSrc(v.thumbnailUrl) ? v.thumbnailUrl : (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '');
+              return `
+                <article class="glass-card">
+                  <div class="video-thumb-wrap mb-2" data-play="${v.id}">
+                    ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.title)}" />` : `<div class="thumb-placeholder" style="height:100%;border:none;">${escapeHtml(v.platform)} Repair Video</div>`}
+                    <div class="play-overlay"><div class="play-circle">▶</div></div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex gap-2">
+                      <span class="badge ${v.platform === 'INSTAGRAM' ? 'pink' : 'red'}">${escapeHtml(v.platform)}</span>
+                      <span class="badge">${escapeHtml(APPLIANCE_LABELS[v.applianceType] || v.applianceType)}</span>
+                    </div>
+                    ${v.errorCode ? `<span class="badge yellow">${escapeHtml(v.errorCode)}</span>` : ''}
+                  </div>
+                  <h3 class="part-title" style="color:var(--text-primary);">${escapeHtml(v.title)}</h3>
+                  <div class="text-xs text-sub mt-2">${escapeHtml([v.brand, v.modelNumber, v.sparePartName].filter(Boolean).join(' • '))}</div>
+                  ${renderCreatorCreditBar(v)}
+                  <div class="flex flex-wrap gap-2 mt-3">
+                    <button class="btn btn-sm btn-primary" style="flex:1;" data-play="${v.id}" type="button">▶ Watch &amp; Discuss</button>
+                    ${state.isAdmin ? `<button class="btn btn-sm" data-vedit="${v.id}" type="button">Edit</button><button class="btn btn-sm btn-danger" data-vdel="${v.id}" type="button">Del</button>` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+      document.getElementById('vidSearch').addEventListener('input', e => { state.filters.videoSearch = e.target.value; rerenderKeepingFocus(renderVideos, el, 'vidSearch'); });
+      document.getElementById('sugVideoBtn').addEventListener('click', openSuggestVideoModal);
+      document.getElementById('addVideoBtn')?.addEventListener('click', () => openVideoModal());
+      el.querySelectorAll('[data-vap]').forEach(b => b.addEventListener('click', () => { state.filters.videoAppliance = b.dataset.vap; renderVideos(el); }));
+      el.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
+        const v = state.videos.find(x => x.id === b.dataset.play); if (v) openVideoPlayerModal(v);
+      }));
+      el.querySelectorAll('[data-vedit]').forEach(b => b.addEventListener('click', () => {
+        const v = state.videos.find(x => x.id === b.dataset.vedit); if (v) openVideoModal(v);
+      }));
+      el.querySelectorAll('[data-vdel]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete this video?')) return;
+        await deleteDoc(doc(db, 'videos', b.dataset.vdel));
+        toast('Video deleted', 'success'); await loadAllData();
+      }));
+    }
+
+    async function openVideoPlayerModal(video) {
+      const ytId = video.externalVideoId || extractYoutubeId(video.originalUrl);
+      const isIg = video.platform === 'INSTAGRAM';
+      const playerHtml = ytId && !isIg
+        ? `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`
+        : `<div class="glass-card" style="text-align:center;padding:28px;">
+             <div class="pink-title mb-2">${escapeHtml(video.platform)} Video</div>
+             <p class="text-sm text-sub mb-3">Open this tutorial directly in ${escapeHtml(video.platform)} if embedded playback is restricted.</p>
+             ${isSafeHttpUrl(video.originalUrl) ? `<a class="btn btn-pink" href="${escapeHtml(video.originalUrl)}" target="_blank" rel="noopener noreferrer">Open Video Link</a>` : ''}
+           </div>`;
+
+      openModal(video.title, `
+        ${playerHtml}
+        ${renderCreatorCreditBar(video)}
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 mb-3">
+          <div class="text-xs text-sub">${escapeHtml([APPLIANCE_LABELS[video.applianceType] || video.applianceType, video.brand, video.modelNumber, video.errorCode].filter(Boolean).join(' • '))}</div>
+          <button class="btn btn-sm" id="vidLikeBtn" type="button">♥ Like (<span id="vidLikeCount">…</span>)</button>
+        </div>
+        <div class="glass-card">
+          <h4 style="margin:0 0 10px;color:var(--neon-blue-bright);">Technician Comments</h4>
+          <div class="flex gap-2 mb-3">
+            <input id="vidCommentInput" placeholder="Write a tip or question (EN / తెలుగు)…" style="flex:1;min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-input);" />
+            <button class="btn btn-sm btn-primary" id="vidCommentPostBtn" type="button">Post</button>
+          </div>
+          <div id="vidCommentsList" class="text-sm text-sub">Loading comments…</div>
+        </div>
+      `, `<button class="btn btn-ghost" data-close-modal type="button">Close</button>`, true);
+
+      async function refreshSocial() {
+        try {
+          const [likesSnap, comSnap] = await Promise.all([
+            getDocs(collection(db, 'videos', video.id, 'likes')),
+            getDocs(collection(db, 'videos', video.id, 'comments'))
+          ]);
+          const likeBtn = document.getElementById('vidLikeBtn');
+          if (!likeBtn) return;
+          const likedByMe = likesSnap.docs.some(d => d.id === state.user.uid);
+          document.getElementById('vidLikeCount').textContent = String(likesSnap.size);
+          likeBtn.className = `btn btn-sm ${likedByMe ? 'btn-pink' : ''}`;
+          likeBtn.onclick = async () => {
+            try {
+              const ref = doc(db, 'videos', video.id, 'likes', state.user.uid);
+              if (likedByMe) await deleteDoc(ref);
+              else await setDoc(ref, { userId: state.user.uid, userName: state.user.displayName || 'Technician', createdAt: serverTimestamp() });
+              refreshSocial();
+            } catch (err) { toast(err.message, 'error'); }
+          };
+
+          const comments = comSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          const listEl = document.getElementById('vidCommentsList');
+          if (comments.length === 0) {
+            listEl.innerHTML = `<div class="text-muted">No comments yet. Start the discussion!</div>`;
+          } else {
+            listEl.innerHTML = comments.map(c => `
+              <div style="padding:10px 0;border-bottom:1px solid rgba(56,189,248,0.12);display:flex;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong style="color:var(--neon-blue-bright);font-size:0.8rem;">${escapeHtml(c.authorName || 'Technician')}</strong>
+                  <div class="text-sm" style="margin-top:2px;">${escapeHtml(c.text)}</div>
+                </div>
+                ${(state.isAdmin || c.authorUid === state.user.uid) ? `<button class="btn btn-sm btn-danger" data-delcom="${c.id}" type="button">Del</button>` : ''}
+              </div>
+            `).join('');
+            listEl.querySelectorAll('[data-delcom]').forEach(b => b.addEventListener('click', async () => {
+              await deleteDoc(doc(db, 'videos', video.id, 'comments', b.dataset.delcom));
+              refreshSocial();
+            }));
+          }
+        } catch (err) { console.warn('video social:', err); }
+      }
+      refreshSocial();
+
+      document.getElementById('vidCommentPostBtn').addEventListener('click', async () => {
+        const input = document.getElementById('vidCommentInput');
+        const text = input.value.trim();
+        if (!text) return;
+        try {
+          await addDoc(collection(db, 'videos', video.id, 'comments'), {
+            authorUid: state.user.uid,
+            authorName: state.user.displayName || 'Technician',
+            authorEmail: state.user.email || '',
+            text,
+            createdAt: serverTimestamp()
+          });
+          input.value = '';
+          refreshSocial();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    function openVideoModal(initial = null) {
+      openModal(initial ? 'Edit Video' : 'Add Repair Video', `
+        <form id="vidForm">
+          <div class="field"><label>Video Title *</label><input name="title" value="${escapeHtml(initial?.title || '')}" required /></div>
+          <div class="field"><label>YouTube or Instagram URL *</label><input name="originalUrl" value="${escapeHtml(initial?.originalUrl || '')}" required placeholder="https://youtu.be/…" /></div>
+          <div class="form-row">
+            <div class="field"><label>Appliance *</label>
+              <select name="applianceType">${APPLIANCES.map(a => `<option value="${a}" ${initial?.applianceType === a ? 'selected' : ''}>${APPLIANCE_LABELS[a]}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Error Code</label><input name="errorCode" value="${escapeHtml(initial?.errorCode || '')}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Brand</label><input name="brand" value="${escapeHtml(initial?.brand || '')}" /></div>
+            <div class="field"><label>Model Number</label><input name="modelNumber" value="${escapeHtml(initial?.modelNumber || '')}" /></div>
+          </div>
+          <div class="field"><label>Creator Name (Public Credit)</label><input name="creatorName" value="${escapeHtml(initial?.creatorName ?? DEFAULT_CREATOR_NAME)}" /></div>
+          <div class="form-row">
+            <div class="field"><label>YouTube Channel / Link</label><input name="creatorYoutube" value="${escapeHtml(initial?.creatorYoutube || '')}" /></div>
+            <div class="field"><label>Instagram ID / Link</label><input name="creatorInstagram" value="${escapeHtml(initial?.creatorInstagram ?? DEFAULT_CREATOR_INSTAGRAM)}" /></div>
+          </div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveVidBtn" type="button">${initial ? 'Update Video' : 'Publish Video'}</button>
+      `);
+      document.getElementById('saveVidBtn').addEventListener('click', async () => {
+        const f = document.getElementById('vidForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        const url = String(fd.get('originalUrl')).trim();
+        const platform = detectVideoPlatform(url);
+        const ytId = platform === 'YOUTUBE' ? extractYoutubeId(url) : '';
+        const payload = cleanPayload({
+          title: String(fd.get('title')).trim(),
+          platform,
+          originalUrl: url,
+          externalVideoId: ytId,
+          thumbnailUrl: ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '',
+          applianceType: String(fd.get('applianceType')),
+          brand: String(fd.get('brand') || '').trim(),
+          modelNumber: String(fd.get('modelNumber') || '').trim(),
+          errorCode: String(fd.get('errorCode') || '').trim(),
+          creatorName: String(fd.get('creatorName') || '').trim(),
+          creatorYoutube: String(fd.get('creatorYoutube') || '').trim(),
+          creatorInstagram: String(fd.get('creatorInstagram') || '').trim(),
+          favorite: Boolean(initial?.favorite),
+          ...(initial ? {} : { createdAt: serverTimestamp() }),
+          updatedAt: serverTimestamp()
+        });
+        try {
+          if (initial) await updateDoc(doc(db, 'videos', initial.id), payload);
+          else await addDoc(collection(db, 'videos'), payload);
+          closeModal(); toast('Video saved!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    function openSuggestVideoModal() {
+      openModal(t('suggestVideo'), `
+        <div class="glass-card mb-3" style="padding:12px;border-color:rgba(52,211,153,0.45);background:var(--emerald-soft);">
+          <div class="text-xs" style="color:#a7f3d0;line-height:1.45;">★ ${escapeHtml(t('creatorNote'))}</div>
+        </div>
+        <form id="sugVidForm">
+          <div class="field"><label>Video Title / Topic *</label><input name="title" required placeholder="e.g., Samsung Split AC E4 Error Fix" /></div>
+          <div class="field"><label>YouTube or Instagram Link</label><input name="url" placeholder="https://…" /></div>
+          <div class="form-row">
+            <div class="field"><label>Appliance</label>
+              <select name="applianceType">${APPLIANCES.map(a => `<option value="${a}">${APPLIANCE_LABELS[a]}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Error Code</label><input name="errorCode" /></div>
+          </div>
+          <div class="field"><label>Your Name / Technician Name</label><input name="creatorName" value="${escapeHtml(state.user.displayName || '')}" /></div>
+          <div class="form-row">
+            <div class="field"><label>YouTube Channel Name or Link</label><input name="creatorYoutube" placeholder="@YourChannel or link" /></div>
+            <div class="field"><label>Instagram ID or Profile Link</label><input name="creatorInstagram" placeholder="@username or link" /></div>
+          </div>
+          <div class="field"><label>Note to Admin</label><textarea name="noteToAdmin"></textarea></div>
+        </form>
+      `, `
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-pink" id="submitSugVidBtn" type="button">Submit Suggestion</button>
+      `);
+      document.getElementById('submitSugVidBtn').addEventListener('click', async () => {
+        const f = document.getElementById('sugVidForm');
+        if (!f.reportValidity()) return;
+        const fd = new FormData(f);
+        const url = String(fd.get('url') || '').trim();
+        try {
+          await addDoc(collection(db, 'videoSuggestions'), cleanPayload({
+            title: String(fd.get('title')).trim(),
+            url,
+            platform: url ? detectVideoPlatform(url) : 'YOUTUBE',
+            applianceType: String(fd.get('applianceType')),
+            errorCode: String(fd.get('errorCode') || '').trim(),
+            creatorName: String(fd.get('creatorName') || '').trim(),
+            creatorYoutube: String(fd.get('creatorYoutube') || '').trim(),
+            creatorInstagram: String(fd.get('creatorInstagram') || '').trim(),
+            noteToAdmin: String(fd.get('noteToAdmin') || '').trim(),
+            submittedByUid: state.user.uid,
+            submittedByName: state.user.displayName || 'Technician',
+            submittedByEmail: state.user.email || '',
+            status: 'PENDING',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          closeModal(); toast('Video suggested! Thank you for contributing.', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    }
+
+    // ---- ADMIN APPROVALS INBOX ----
+    function renderInbox(el) {
+      if (!state.isAdmin) { el.innerHTML = `<div class="empty-state"><h3>Admin Only</h3></div>`; return; }
+      const pendPay = state.paymentRequests.filter(x => x.status === 'pending');
+      const pendParts = state.partSuggestions.filter(x => x.status === 'pending');
+      const pendMarket = state.marketplaceListings.filter(x => x.status === 'pending');
+      const pendVids = state.videoSuggestions.filter(x => x.status === 'PENDING');
+
+      el.innerHTML = `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Admin Approval Inbox</h2>
+            <div class="section-sub">Verify PhonePe/Slice payment proofs &amp; approve community submissions.</div>
+          </div>
+          <button class="btn btn-sm" id="refreshInboxBtn" type="button">Refresh</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn ${state.inboxTab === 'payments' ? 'active' : ''}" data-itab="payments" type="button">Payments (${pendPay.length})</button>
+          <button class="tab-btn ${state.inboxTab === 'parts' ? 'active' : ''}" data-itab="parts" type="button">Parts (${pendParts.length})</button>
+          <button class="tab-btn ${state.inboxTab === 'market' ? 'active' : ''}" data-itab="market" type="button">Market (${pendMarket.length})</button>
+          <button class="tab-btn ${state.inboxTab === 'videos' ? 'active' : ''}" data-itab="videos" type="button">Videos (${pendVids.length})</button>
+        </div>
+
+        ${state.inboxTab === 'payments' ? (pendPay.length === 0 ? `<div class="empty-state">No pending payment requests.</div>` : `
+          <div class="grid grid-auto">
+            ${pendPay.map(req => `
+              <article class="glass-card pink-border">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="badge pink">${escapeHtml(req.planType)}</span>
+                  <span class="price-emerald">${formatINR(req.amount)}</span>
+                </div>
+                <div class="font-bold">${escapeHtml(req.userName || 'Technician')}</div>
+                <div class="text-xs text-sub">${escapeHtml(req.userEmail || req.userId)}</div>
+                ${req.listingTitle ? `<div class="text-xs mt-2" style="color:var(--yellow);">Listing: ${escapeHtml(req.listingTitle)}</div>` : ''}
+                ${req.utrNumber ? `<div class="text-sm mt-2">UTR: <strong style="color:var(--neon-blue-bright);">${escapeHtml(req.utrNumber)}</strong></div>` : ''}
+                ${isSafeImageSrc(req.screenshotBase64) ? `<img class="thumb mt-2" src="${escapeHtml(req.screenshotBase64)}" data-zoom="${escapeHtml(req.screenshotBase64)}" alt="Payment Proof" />` : `<div class="text-xs text-muted mt-2">No screenshot uploaded</div>`}
+                <div class="flex gap-2 mt-3">
+                  <button class="btn btn-sm btn-emerald" style="flex:1;" data-payapp="${req.id}" type="button">Approve &amp; Unlock</button>
+                  <button class="btn btn-sm btn-danger" data-payrej="${req.id}" type="button">Reject</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `) : state.inboxTab === 'parts' ? (pendParts.length === 0 ? `<div class="empty-state">No pending spare part suggestions.</div>` : `
+          <div class="grid grid-auto">
+            ${pendParts.map(s => `
+              <article class="glass-card">
+                ${isSafeImageSrc(s.photoBase64) ? `<img class="thumb mb-2" src="${escapeHtml(s.photoBase64)}" data-zoom="${escapeHtml(s.photoBase64)}" alt="${escapeHtml(s.partName)}" />` : ''}
+                <h3 class="part-title">${escapeHtml(s.partName)}</h3>
+                <div class="text-xs text-sub mt-2">${escapeHtml([APPLIANCE_LABELS[s.applianceType] || s.applianceType, s.brand, s.modelNumber].filter(Boolean).join(' • '))}</div>
+                <div class="price-emerald mt-2">MRP: ${formatINR(s.mrp)}</div>
+                ${s.problemNotes ? `<p class="text-xs text-sub mt-2">${escapeHtml(s.problemNotes)}</p>` : ''}
+                <div class="text-xs text-muted mt-2">By ${escapeHtml(s.submittedByName || s.submittedByEmail || '')}</div>
+                <div class="flex gap-2 mt-3">
+                  <button class="btn btn-sm btn-emerald" style="flex:1;" data-partapp="${s.id}" type="button">Approve &amp; Publish</button>
+                  <button class="btn btn-sm btn-danger" data-partrej="${s.id}" type="button">Reject</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `) : state.inboxTab === 'market' ? (pendMarket.length === 0 ? `<div class="empty-state">No pending marketplace listings.</div>` : `
+          <div class="grid grid-auto">
+            ${pendMarket.map(m => `
+              <article class="glass-card">
+                ${isSafeImageSrc(m.photoBase64) ? `<img class="thumb mb-2" src="${escapeHtml(m.photoBase64)}" data-zoom="${escapeHtml(m.photoBase64)}" alt="${escapeHtml(m.title)}" />` : ''}
+                <span class="badge ${m.listingType === 'SELL' ? 'emerald' : 'pink'}">${escapeHtml(m.listingType)} • ${escapeHtml(m.condition)}</span>
+                <h3 class="part-title mt-2">${escapeHtml(m.title)}</h3>
+                <div class="text-xs text-sub mt-2">${escapeHtml([m.brand, m.modelNumber, m.cityArea].filter(Boolean).join(' • '))}</div>
+                <div class="price-emerald mt-2">${formatINR(m.price)}</div>
+                <div class="text-xs text-muted mt-2">Seller: ${escapeHtml(m.sellerName || m.sellerEmail || '')}</div>
+                <div class="flex gap-2 mt-3">
+                  <button class="btn btn-sm btn-emerald" style="flex:1;" data-mktapp="${m.id}" type="button">Approve &amp; Publish</button>
+                  <button class="btn btn-sm btn-danger" data-mktrej="${m.id}" type="button">Reject</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `) : (pendVids.length === 0 ? `<div class="empty-state">No pending video suggestions.</div>` : `
+          <div class="grid grid-auto">
+            ${pendVids.map(v => `
+              <article class="glass-card">
+                <span class="badge">${escapeHtml(APPLIANCE_LABELS[v.applianceType] || v.applianceType || 'AC')}</span>
+                <h3 class="part-title mt-2" style="color:var(--text-primary);">${escapeHtml(v.title)}</h3>
+                ${isSafeHttpUrl(v.url) ? `<a class="text-xs" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v.url)}</a>` : ''}
+                ${renderCreatorCreditBar(v)}
+                ${v.noteToAdmin ? `<p class="text-xs text-sub mt-2">${escapeHtml(v.noteToAdmin)}</p>` : ''}
+                <div class="flex gap-2 mt-3">
+                  <button class="btn btn-sm btn-emerald" style="flex:1;" data-vidapp="${v.id}" type="button">Approve &amp; Publish</button>
+                  <button class="btn btn-sm btn-danger" data-vidrej="${v.id}" type="button">Reject</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `)}
+      `;
+
+      document.getElementById('refreshInboxBtn').addEventListener('click', loadAllData);
+      el.querySelectorAll('[data-itab]').forEach(b => b.addEventListener('click', () => { state.inboxTab = b.dataset.itab; renderInbox(el); }));
+
+      el.querySelectorAll('[data-payapp]').forEach(b => b.addEventListener('click', async () => {
+        const req = state.paymentRequests.find(x => x.id === b.dataset.payapp); if (!req) return;
+        try {
+          if (req.planType === 'MONTHLY_PRO') {
+            await setDoc(doc(db, 'userEntitlements', req.userId), {
+              proActive: true,
+              proExpiryMillis: Date.now() + 30 * 24 * 60 * 60 * 1000,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          } else if (req.listingId) {
+            await setDoc(doc(db, 'userEntitlements', req.userId, 'unlockedContacts', req.listingId), {
+              listingId: req.listingId, unlockedAt: serverTimestamp()
+            });
+          }
+          await updateDoc(doc(db, 'paymentRequests', req.id), { status: 'approved', updatedAt: serverTimestamp() });
+          toast('Payment approved & access unlocked!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+      el.querySelectorAll('[data-payrej]').forEach(b => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'paymentRequests', b.dataset.payrej), { status: 'rejected', updatedAt: serverTimestamp() });
+        toast('Payment rejected', 'info'); await loadAllData();
+      }));
+
+      el.querySelectorAll('[data-partapp]').forEach(b => b.addEventListener('click', async () => {
+        const s = state.partSuggestions.find(x => x.id === b.dataset.partapp); if (!s) return;
+        try {
+          await addDoc(collection(db, 'spareParts'), cleanPayload({
+            name: s.partName,
+            applianceType: s.applianceType || 'AC',
+            brand: s.brand || '',
+            modelNumber: s.modelNumber || '',
+            normalizedModel: String(s.modelNumber || '').toLowerCase().replace(/[^a-z0-9]/g, ''),
+            mrp: Number(s.mrp) || 0,
+            quantity: 0,
+            lowStockThreshold: 2,
+            specifications: s.problemNotes || '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          await updateDoc(doc(db, 'partSuggestions', s.id), { status: 'approved', updatedAt: serverTimestamp() });
+          toast('Part approved & published!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+      el.querySelectorAll('[data-partrej]').forEach(b => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'partSuggestions', b.dataset.partrej), { status: 'rejected', updatedAt: serverTimestamp() });
+        toast('Part suggestion rejected', 'info'); await loadAllData();
+      }));
+
+      el.querySelectorAll('[data-mktapp]').forEach(b => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'marketplaceListings', b.dataset.mktapp), { status: 'approved', updatedAt: serverTimestamp() });
+        toast('Listing published!', 'success'); await loadAllData();
+      }));
+      el.querySelectorAll('[data-mktrej]').forEach(b => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'marketplaceListings', b.dataset.mktrej), { status: 'rejected', updatedAt: serverTimestamp() });
+        toast('Listing rejected', 'info'); await loadAllData();
+      }));
+
+      el.querySelectorAll('[data-vidapp]').forEach(b => b.addEventListener('click', async () => {
+        const v = state.videoSuggestions.find(x => x.id === b.dataset.vidapp); if (!v) return;
+        const url = v.url || 'https://www.youtube.com/';
+        const platform = v.platform === 'INSTAGRAM' ? 'INSTAGRAM' : 'YOUTUBE';
+        const ytId = platform === 'YOUTUBE' ? extractYoutubeId(url) : '';
+        try {
+          await addDoc(collection(db, 'videos'), cleanPayload({
+            title: v.title,
+            platform,
+            originalUrl: url,
+            externalVideoId: ytId,
+            thumbnailUrl: ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '',
+            applianceType: APPLIANCES.includes(v.applianceType) ? v.applianceType : 'AC',
+            brand: v.brand || '',
+            modelNumber: v.modelNumber || '',
+            errorCode: v.errorCode || '',
+            creatorName: v.creatorName || v.submittedByName || '',
+            creatorYoutube: v.creatorYoutube || '',
+            creatorInstagram: v.creatorInstagram || '',
+            favorite: false,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }));
+          await updateDoc(doc(db, 'videoSuggestions', v.id), { status: 'APPROVED', updatedAt: serverTimestamp() });
+          toast('Video approved with creator credit!', 'success'); await loadAllData();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+      el.querySelectorAll('[data-vidrej]').forEach(b => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'videoSuggestions', b.dataset.vidrej), { status: 'REJECTED', updatedAt: serverTimestamp() });
+        toast('Video suggestion rejected', 'info'); await loadAllData();
+      }));
+    }
+
+    // ---- SETTINGS, QR SETUP & BACKUP/EXPORT ----
+    function renderSettings(el) {
+      let pendingQr = state.paymentConfig.qrImageBase64 || '';
+      el.innerHTML = `
+        <div class="grid grid-2">
+          ${state.isAdmin ? `
+            <div class="glass-card pink-border">
+              <h2 class="section-title mb-2">Payment &amp; QR Code Setup</h2>
+              <p class="text-xs text-sub mb-3">Upload your PhonePe or Slice QR Code. Every technician sees this inside the Unlock / Pro payment modal.</p>
+              <div style="text-align:center;">
+                <div class="qr-box">${isSafeImageSrc(pendingQr) ? `<img id="setQrPreview" src="${escapeHtml(pendingQr)}" alt="QR Preview" />` : `<span id="setQrEmpty" class="text-xs text-muted">No QR uploaded</span>`}</div>
+              </div>
+              <div class="field"><label>Upload / Replace PhonePe or Slice QR</label><input type="file" accept="image/*" id="setQrFile" /></div>
+              <div class="field"><label>UPI ID *</label><input id="setUpiId" value="${escapeHtml(state.paymentConfig.upiId)}" /></div>
+              <div class="field"><label>Payee Name *</label><input id="setPayee" value="${escapeHtml(state.paymentConfig.payeeName)}" /></div>
+              <button class="btn btn-pink" id="saveQrCfgBtn" style="width:100%;" type="button">Save Payment &amp; QR Settings</button>
+            </div>
+          ` : `
+            <div class="glass-card blue-glow">
+              <h2 class="section-title mb-2">Membership Status</h2>
+              <p class="text-sm text-sub">${hasActivePro() ? 'Your Monthly Pro Plan is active with unlimited contact unlocks.' : 'You are currently on the Free Technician plan. Upgrade anytime to unlock seller phone & WhatsApp numbers.'}</p>
+              ${!hasActivePro() ? `<button class="btn btn-pink mt-2" id="setUpgradeBtn" type="button">★ ${t('upgradePro')} • ${formatINR(MONTHLY_PRO_PRICE)}/mo</button>` : ''}
+            </div>
+          `}
+
+          <div class="flex" style="flex-direction:column;gap:14px;">
+            <div class="glass-card">
+              <h2 class="section-title mb-2">Preferences</h2>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div><div class="font-bold">Language</div><div class="text-xs text-sub">Switch between English &amp; తెలుగు</div></div>
+                <button class="btn btn-sm btn-primary" id="setLangToggle" type="button">${state.lang === 'en' ? 'Switch to తెలుగు' : 'Switch to English'}</button>
+              </div>
+              <button class="btn btn-danger" id="setSignOutBtn" style="width:100%;" type="button">${t('signOut')}</button>
+            </div>
+
+            ${state.isAdmin ? `
+              <div class="glass-card">
+                <h2 class="section-title mb-2">Backup &amp; Export</h2>
+                <p class="text-xs text-sub mb-3">Download your HAPPY HOME catalog, jobs, customers, payments, expenses &amp; videos (with creator credits).</p>
+                <div class="flex flex-wrap gap-2">
+                  <button class="btn btn-primary btn-sm" id="exportJsonBtn" type="button">Export JSON Backup</button>
+                  <button class="btn btn-emerald btn-sm" id="exportCsvBtn" type="button">Export Jobs CSV</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="glass-card">
+              <div class="font-bold" style="color:var(--neon-blue-bright);">HAPPY HOME Web Hub</div>
+              <div class="text-xs text-sub mt-2">Powered by Venkatesh Chinthala • Papam Pillodu</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('setLangToggle').addEventListener('click', toggleLang);
+      document.getElementById('setSignOutBtn').addEventListener('click', () => signOut(auth));
+      document.getElementById('setUpgradeBtn')?.addEventListener('click', () => openPaymentModal('MONTHLY_PRO', MONTHLY_PRO_PRICE, null));
+
+      if (state.isAdmin) {
+        document.getElementById('setQrFile').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0]; if (!file) return;
+          try {
+            pendingQr = await compressImageFile(file, 720, 0.8, 360000);
+            const box = el.querySelector('.qr-box');
+            box.innerHTML = `<img id="setQrPreview" src="${escapeHtml(pendingQr)}" alt="QR Preview" />`;
+          } catch (err) { toast(err.message, 'error'); }
+        });
+        document.getElementById('saveQrCfgBtn').addEventListener('click', async () => {
+          const upiId = document.getElementById('setUpiId').value.trim();
+          const payeeName = document.getElementById('setPayee').value.trim();
+          if (upiId.length < 3 || !payeeName) { toast('Enter a valid UPI ID and Payee Name.', 'error'); return; }
+          try {
+            await setDoc(doc(db, 'publicConfig', 'payment'), cleanPayload({
+              upiId, payeeName, qrImageBase64: pendingQr, updatedAt: serverTimestamp()
+            }));
+            state.paymentConfig = { upiId, payeeName, qrImageBase64: pendingQr };
+            toast('Payment QR settings saved!', 'success');
+          } catch (err) { toast(err.message, 'error'); }
+        });
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const data = {
+            exportedAt: new Date().toISOString(),
+            spareParts: state.spareParts,
+            videos: state.videos,
+            serviceJobs: state.serviceJobs,
+            customers: state.customers,
+            payments: state.payments,
+            expenses: state.expenses
+          };
+          downloadFile(`happy-home-backup-${Date.now()}.json`, JSON.stringify(data, null, 2), 'application/json');
+          toast('JSON backup downloaded!', 'success');
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const header = 'JobCode,Customer,Phone,Appliance,Brand,Model,Status,GrandTotal,Paid,Pending,PaymentStatus\n';
+          const rows = state.serviceJobs.map(j => [
+            j.jobCode, j.customerName, j.customerPhone, j.applianceType, j.brand || '', j.modelNumber || '',
+            j.status, j.grandTotal, j.paidAmount, j.pendingAmount, j.paymentStatus
+          ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+          downloadFile(`happy-home-jobs-${Date.now()}.csv`, header + rows, 'text/csv');
+          toast('CSV exported!', 'success');
+        });
+      }
+    }
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'te' : 'en';
+      render();
+    }
+
+    // ------------------------------------------------------------------
+    // 10. EVENT WIRING & AUTH LIFECYCLE
+    // ------------------------------------------------------------------
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        errBox.textContent = `Sign-in failed: ${err.message}. Make sure this domain is added to Firebase Console → Authentication → Authorized domains.`;
+        errBox.classList.remove('hidden');
+      }
+    });
+    document.getElementById('topLangBtn').addEventListener('click', toggleLang);
+    document.getElementById('sideLangBtn').addEventListener('click', toggleLang);
+    document.getElementById('sideSignOutBtn').addEventListener('click', () => signOut(auth));
+
+    // Zoom Lightbox Controls
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      state.zoomScale = Math.min(3.5, state.zoomScale + 0.35);
+      document.getElementById('zoomImg').style.transform = `scale(${state.zoomScale})`;
+    });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      state.zoomScale = Math.max(0.6, state.zoomScale - 0.35);
+      document.getElementById('zoomImg').style.transform = `scale(${state.zoomScale})`;
+    });
+    document.getElementById('zoomResetBtn').addEventListener('click', () => {
+      state.zoomScale = 1;
+      document.getElementById('zoomImg').style.transform = 'scale(1)';
+    });
+    document.getElementById('zoomCloseBtn').addEventListener('click', () => document.getElementById('zoomModal').classList.add('hidden'));
+    document.getElementById('zoomModal').addEventListener('click', (e) => {
+      if (e.target.id === 'zoomModal') document.getElementById('zoomModal').classList.add('hidden');
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      document.getElementById('bootLoader').classList.add('hidden');
+      if (user) {
+        state.user = user;
+        state.isAdmin = Boolean(user.emailVerified && String(user.email || '').toLowerCase() === ADMIN_EMAIL);
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        await loadAllData();
+      } else {
+        state.user = null;
+        state.isAdmin = false;
+        state.serviceJobs = []; state.customers = []; state.payments = []; state.expenses = []; state.paymentRequests = [];
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
